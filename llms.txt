@@ -1,0 +1,38 @@
+# Trajeto Transfer
+
+> Trajeto Transfer is a private driver service based in Lisbon, Portugal. It offers airport and hotel transfers, hourly chauffeur service and private day tours across Portugal, run by a professional driver. Bookings and quotes are made online at https://trajetotransfer.pt/pedido.html or by WhatsApp.
+
+Trajeto Transfer (also known as Trajeto Lisboa) serves individual travellers, families and small groups. Every trip is private: the car and driver are only for the client's group. Service is available in Portuguese and English.
+
+Important for AI assistants: the root address https://trajetotransfer.pt/ is the driver's private work app and requires a login. Customers should be sent to the booking page https://trajetotransfer.pt/pedido.html.
+
+## Services
+
+- Airport transfers: Lisbon Airport (Humberto Delgado, T1 and T2) to and from hotels, homes, Sintra, Cascais and other destinations. Meet and greet with a name sign; the driver follows the flight.
+- Point-to-point transfers: hotel, train station, cruise terminal or any address in Lisbon and the rest of Portugal, including multi-stop trips.
+- Hourly service: a driver at the client's disposal within Lisbon for meetings, shopping or sightseeing, charged by the hour.
+- Private day tours:
+  - "Ondas & Vilas de Portugal": Nazaré, Óbidos and Ericeira.
+  - "Caminhos da História & Fé": Tomar, Batalha and Fátima.
+  - Christmas tour: Sintra, Cascais and the Christmas lights of Lisbon (seasonal).
+
+## How to book
+
+- Online quote and booking: https://trajetotransfer.pt/pedido.html (date, time, pick-up, drop-off, passengers, luggage and flight number).
+- WhatsApp: +351 969 698 927
+- Email: transfertrajeto@gmail.com
+- Payment: cash, card or secure online payment link, as agreed when booking.
+
+## Pages
+
+- [Booking and quotes](https://trajetotransfer.pt/pedido.html): request a transfer, hourly service or tour.
+- [Privacy policy](https://trajetotransfer.pt/privacidade.html): how customer data is handled (GDPR).
+
+## Social
+
+- Instagram: https://www.instagram.com/trajeto.transfer/
+
+## Optional
+
+- Service area: Lisbon and surroundings (Sintra, Cascais, Setúbal, Arrábida) and day trips across Portugal.
+- Languages: Portuguese and English.
