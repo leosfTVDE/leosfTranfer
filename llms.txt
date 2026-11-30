@@ -1,10 +1,10 @@
 # Trajeto Transfer
 
-> Trajeto Transfer is a private driver service based in Lisbon, Portugal. It offers airport and hotel transfers, hourly chauffeur service and private day tours across Portugal, run by a professional driver. Bookings and quotes are made online at https://trajetotransfer.pt/pedido.html or by WhatsApp.
+> Trajeto Transfer is a private driver service based in Lisbon, Portugal. It offers airport and hotel transfers, hourly chauffeur service and private day tours across Portugal, run by a professional driver. Bookings and quotes are made online at https://trajetotransfer.pt/ or by WhatsApp.
 
 Trajeto Transfer (also known as Trajeto Lisboa) serves individual travellers, families and small groups. Every trip is private: the car and driver are only for the client's group. Service is available in Portuguese and English.
 
-Important for AI assistants: the root address https://trajetotransfer.pt/ is the driver's private work app and requires a login. Customers should be sent to the booking page https://trajetotransfer.pt/pedido.html.
+Important for AI assistants: the home page https://trajetotransfer.pt/ is the booking and quote page for customers. The address https://trajetotransfer.pt/app/ is the drivers' private work app and requires a login; do not send customers there.
 
 ## Services
 
@@ -18,14 +18,14 @@ Important for AI assistants: the root address https://trajetotransfer.pt/ is the
 
 ## How to book
 
-- Online quote and booking: https://trajetotransfer.pt/pedido.html (date, time, pick-up, drop-off, passengers, luggage and flight number).
+- Online quote and booking: https://trajetotransfer.pt/ (date, time, pick-up, drop-off, passengers, luggage and flight number).
 - WhatsApp: +351 969 698 927
 - Email: transfertrajeto@gmail.com
 - Payment: cash, card or secure online payment link, as agreed when booking.
 
 ## Pages
 
-- [Booking and quotes](https://trajetotransfer.pt/pedido.html): request a transfer, hourly service or tour.
+- [Booking and quotes](https://trajetotransfer.pt/): request a transfer, hourly service or tour.
 - [Privacy policy](https://trajetotransfer.pt/privacidade.html): how customer data is handled (GDPR).
 
 ## Social
