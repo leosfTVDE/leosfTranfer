@@ -700,6 +700,25 @@ footer .rodape-titulo{ font-family:var(--serif); font-size:32px !important; font
 .tipo-switch{ display:flex !important; gap:8px !important; }
 .tipo-switch button{ flex:1 1 0 !important; min-width:0 !important; padding:13px 6px !important; font-size:15px !important; line-height:1.2 !important; }
 .tipo-switch button:last-child{ grid-column:auto !important; }
+
+/* ---------- v9.38: título por cima da foto, mas na zona das árvores; o carro fica livre ---------- */
+.capa{ min-height:0 !important; height:clamp(560px, 165vw, 760px); }
+.capa-fotos img{ object-position:50% 100%; }
+.capa::after{ background:linear-gradient(180deg, rgba(27,38,70,.92) 0%, rgba(27,38,70,.70) 26%, rgba(27,38,70,0) 52%, rgba(27,38,70,0) 90%, #1B2646 100%) !important; }
+.intro{ position:absolute !important; left:0; right:0; top:var(--hdr,64px); margin-top:0 !important; padding:22px 24px 0 !important; background:none !important; }
+.intro h1{ font-size:clamp(40px, 11.5vw, 72px) !important; text-shadow:0 2px 18px rgba(0,0,0,.35); }
+.intro-sub{ margin-top:12px !important; font-size:16.5px !important; text-shadow:0 1px 10px rgba(0,0,0,.4); }
+.intro::after{ display:none; }
+main{ margin-top:-70px !important; }
+@media (min-width:900px){
+  .capa{ height:76vw; max-height:1300px; }
+  .capa-fotos img{ object-position:50% 58%; }
+  .capa::after{ background:linear-gradient(180deg, rgba(27,38,70,.92) 0%, rgba(27,38,70,.70) 14%, rgba(27,38,70,0) 30%, rgba(27,38,70,0) 92%, #1B2646 100%) !important; }
+  .intro{ top:calc(var(--hdr,64px) + 36px); left:0; right:0; max-width:1240px; margin:0 auto !important; padding:0 40px !important; text-align:left !important; }
+  .intro h1{ font-size:clamp(56px, 5.2vw, 84px) !important; }
+  .intro::after{ display:none; }
+  main{ margin-top:-56px !important; }
+}
 </style>
 </head>
 <body>
@@ -983,7 +1002,7 @@ footer .rodape-titulo{ font-family:var(--serif); font-size:32px !important; font
   <div class="rod-pag" id="rodPag"><span>🔒 <span data-i18n="rod_https">Ligação segura (HTTPS)</span></span></div>
   <p class="rodape-priv"><a href="privacidade.html" data-i18n="priv_link">Política de privacidade</a></p>
   <p class="copy">Trajeto Transfer · Lisboa</p>
-  <p class="versao">v9.37.0</p>
+  <p class="versao">v9.38.0</p>
 </footer>
 
 <div class="tdet" id="tourDet" hidden role="dialog" aria-modal="true" aria-labelledby="tdetNome">
