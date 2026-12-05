@@ -8806,13 +8806,18 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
   }
   function relEuro(v){ return '€' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function relEmissor(){
-    const lg = lerLegal(), nome = (lg.empresa || lg.motorista || localStorage.getItem('trajeto_nome') || '').trim();
+    const lg = lerLegal(), nome = (lg.motorista || localStorage.getItem('trajeto_nome') || '').trim();
     let email = ''; try{ const u = window.TrajetoCloud && window.TrajetoCloud.utilizadorAtual; email = (u && u.email) || ''; }catch(e){}
     const wa = String(localStorage.getItem('trajeto_whatsapp') || '').replace(/\D/g, '');
     const tel = wa ? '+' + wa.replace(/^(351)(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4') : '';
-    const l2 = [lg.nif ? 'NIF ' + lg.nif : '', lg.licenca ? 'Licença ' + lg.licenca : ''].filter(Boolean).join(' · ');
-    const l3 = [email, tel].filter(Boolean).join(' · ');
-    return { nome: nome || 'Trajeto Transfer', linhas: [l2, l3, 'trajetotransfer.pt'].filter(Boolean) };
+    // motorista: só os campos preenchidos
+    const lMot = lg.nifMot ? 'NIF do motorista ' + lg.nifMot : '';
+    // operador: só os campos preenchidos
+    const lic = lg.licenca ? (/^licen/i.test(lg.licenca) ? lg.licenca : 'Licença ' + lg.licenca) : '';
+    const partesOp = [lg.nif ? 'NIF ' + lg.nif : '', lic].filter(Boolean);
+    const lOp = (lg.empresa || partesOp.length) ? 'Operador' + (lg.empresa ? ': ' + lg.empresa : '') + (partesOp.length ? (lg.empresa ? ' · ' : ': ') + partesOp.join(' · ') : '') : '';
+    const lCont = [email, tel].filter(Boolean).join(' · ');
+    return { nome: nome || lg.empresa || 'Trajeto Transfer', linhas: [lMot, lOp, lCont, 'trajetotransfer.pt'].filter(Boolean) };
   }
   function relNomeFich(d, ext){
     const limpa = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'Todos';
@@ -9004,7 +9009,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     document.getElementById('relForn').addEventListener('change', e => { REL.forn = e.target.value; relRender(); });
     document.getElementById('relPdf').addEventListener('click', () => { const d = relDados(); if(d.linhas.length) relPartilhar(gerarRelatorioPDF(d)); });
     document.getElementById('relXls').addEventListener('click', () => { const d = relDados(); if(d.linhas.length) relPartilhar(gerarRelatorioXLSX(d)); });
-    window.TrajetoRelatorio = { REL, relDados, gerarRelatorioPDF, gerarRelatorioXLSX, abrirRelatorio };
+    window.TrajetoRelatorio = { REL, relDados, relEmissor, gerarRelatorioPDF, gerarRelatorioXLSX, abrirRelatorio };
   })();
 
   document.getElementById('btnGuardarAgendamento').addEventListener('click', ()=>{
