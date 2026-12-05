@@ -1,17 +1,16 @@
-const CACHE_NAME = 'trajeto-v9360';
+const CACHE_NAME = 'trajeto-app-v9390';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192-v5.png',
-  './icon-512-v5.png',
-  './apple-touch-icon-v5.png',
-  './favicon-v5.png'
+  '/apple-touch-icon-v5.png',
+  '/favicon-v5.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    // cada ficheiro à parte: se um faltar, a instalação não falha
+    caches.open(CACHE_NAME).then((cache) => Promise.all(ASSETS.map((a) => cache.add(a).catch(() => null))))
   );
   self.skipWaiting();
 });
