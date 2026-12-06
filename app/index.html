@@ -1590,6 +1590,14 @@ header{background:#1B2646 !important;}
 #agendaFaixa{margin:-4px 0 12px}
 .agf{display:block;width:100%;text-align:left;border:1px dashed #E3CFA6;background:#FBF6EC;color:#1B2646;border-radius:12px;padding:10px 12px;font:500 13.5px 'Helvetica Neue',Arial,sans-serif;cursor:pointer}
 .agf u{color:#A88452;font-weight:700}
+.agf-up{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid #C9A774;background:#FBF6EC;color:#1B2646;border-radius:14px;padding:10px 12px;font-family:'Helvetica Neue',Arial,sans-serif;cursor:pointer}
+.agf-up .agf-ic{width:38px;height:38px;border-radius:11px;background:#1B2646;color:#E8C9A0;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.agf-up b{display:block;font-size:15px}.agf-up small{display:block;font-size:12px;color:#7a7f8c;margin-top:1px}
+.agf-up .agf-ar{margin-left:auto;color:#C9A774;font-size:22px}
+.agf-up.lendo{cursor:default}.agf-up.lendo .agf-ic{background:#C9A774;color:#1B2646}.agf-up.lendo .agf-ic span{display:inline-block;animation:agfRoda 1s linear infinite}
+.agf-up.feito{background:#E3F3EA;border-color:#8fcca8}.agf-up.feito .agf-ic{background:#1F7A45;color:#fff}
+.agf-up.erro{background:#FDF0EE;border-color:#E7A9A0}.agf-up.erro .agf-ic{background:#B23A2E;color:#fff}
+@keyframes agfRoda{to{transform:rotate(360deg)}}
 .agf-novo{border-style:solid;background:linear-gradient(90deg,#F4EFE7,#FBF6EC);border-color:#D9BF8F}
 .ag-badge-gcal{background:#F4EFE7;color:#A88452;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700}
 .lgs-card.agd-card{max-height:92vh;overflow-y:auto}
@@ -2363,7 +2371,7 @@ header{background:#1B2646 !important;}
     </div>
   </div>
 </div>
-<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.40.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
+<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.40.1 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
 
 </main>
 
@@ -9645,11 +9653,35 @@ if ('serviceWorker' in navigator) {
     const i = agInfo();
     if(!agLogado() || i.indisponivel){ f.innerHTML = ''; f.hidden = true; return; }
     f.hidden = false;
-    if(i.ligado && i.cal){
-      f.innerHTML = i.novos > 0 ? `<button type="button" class="agf agf-novo" id="agfBtn">✨ <b>${i.novos} ${i.novos === 1 ? 'serviço novo' : 'serviços novos'}</b> na tua agenda · <u>ver e importar</u></button>`
-                                : `<button type="button" class="agf" id="agfBtn">📅 Agenda ligada · ${escHtml(i.cal.nome)} <u>ler agora</u></button>`;
+    // v9.40.1: um só botão "Atualizar agenda" (os e-mails ficam em Minhas tarifas › Ligações)
+    const nAg = agVarios(i) ? i.cals.length : 1, hora = i.ultima ? new Date(i.ultima).toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit' }) : '';
+    const sub = (nAg === 1 ? '1 agenda' : nAg + ' agendas') + (hora ? ' · última leitura ' + hora : '');
+    const btn = (cls, ic, t, s, ar) => `<button type="button" class="agf-up ${cls}" id="agfBtn"${cls === 'lendo' ? ' disabled' : ''}><span class="agf-ic"><span>${ic}</span></span><span><b>${t}</b><small>${s}</small></span>${ar ? '<span class="agf-ar">›</span>' : ''}</button>`;
+    let clique = agAbrir;
+    if(i.ligado && i.cal && agFaixaEstado === 'lendo'){
+      f.innerHTML = btn('lendo', '⟳', 'A ler a agenda…', (nAg === 1 ? '1 agenda' : nAg + ' agendas') + ' · pode demorar uns segundos', false); clique = null;
+    } else if(i.ligado && i.cal && i.novos > 0){
+      f.innerHTML = `<button type="button" class="agf agf-novo" id="agfBtn">✨ <b>${i.novos} ${i.novos === 1 ? 'serviço novo' : 'serviços novos'}</b> na tua agenda · <u>ver e importar</u></button>`;
+    } else if(i.ligado && i.cal && agFaixaEstado === 'feito'){
+      f.innerHTML = btn('feito', '✓', 'Agenda atualizada', 'Sem serviços novos · agora mesmo', false); clique = agAtualizarFaixa;
+    } else if(i.ligado && i.cal && agFaixaEstado === 'erro'){
+      f.innerHTML = btn('erro', '!', 'Não deu para ler a agenda', 'Toca para tentar de novo', true); clique = agAtualizarFaixa;
+    } else if(i.ligado && i.cal){
+      f.innerHTML = btn('', '⟳', 'Atualizar agenda', sub, true); clique = agAtualizarFaixa;
+    } else if(i.ligado === false && i.cal){
+      f.innerHTML = btn('erro', '!', 'Agenda desligada', 'Toca para voltar a ligar', true);
     } else f.innerHTML = `<button type="button" class="agf" id="agfBtn">📅 Tens os serviços numa Agenda Google? <u>Trazer para o Trajeto</u></button>`;
-    $('agfBtn').onclick = agAbrir;
+    $('agfBtn').onclick = clique;
+  }
+  let agFaixaEstado = '', agFaixaTimer = null;
+  async function agAtualizarFaixa(){
+    if(agOcupado || agFaixaEstado === 'lendo') return;
+    clearTimeout(agFaixaTimer); agFaixaEstado = 'lendo'; agRenderFaixa();
+    await agLer(true);
+    const i = agInfo();
+    agFaixaEstado = (agMsg && i.ligado !== false) ? 'erro' : ((i.ligado && !(i.novos > 0)) ? 'feito' : '');
+    agRenderFaixa();
+    if(agFaixaEstado === 'feito') agFaixaTimer = setTimeout(() => { agFaixaEstado = ''; agRenderFaixa(); }, 4000);
   }
   function agResumoCfg(){
     const el = $('agendaResumoCfg'); if(!el) return;
@@ -9681,7 +9713,7 @@ if ('serviceWorker' in navigator) {
     if(i.ultima && Date.now() - i.ultima < 20 * 60 * 1000) { agRenderFaixa(); return; }
     agLer(true);
   }
-  window.TrajetoAgenda = { abrir: agAbrir, ler: agLer, classificar: agClassificar, _info: agInfo };
+  window.TrajetoAgenda = { abrir: agAbrir, ler: agLer, classificar: agClassificar, _info: agInfo, _gravar: agGravarInfo, _faixa: agRenderFaixa, _resumo: agResumoCfg };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', agArranque); else agArranque();
 })();
 </script>
