@@ -286,6 +286,27 @@
   }
   .cfg-titulo.aberto .seta{transform:rotate(90deg);}
   .cfg-titulo-fixo{cursor:default;}
+  /* v9.40: Minhas tarifas por assuntos */
+  .cfg-hub{display:grid;gap:10px;margin-top:6px}
+  .cfg-hub[hidden],.cfg-voltar-linha[hidden],#cfgRodape[hidden],#cfgTituloHub[hidden]{display:none !important}
+  @media (min-width:700px){ .cfg-hub{grid-template-columns:1fr 1fr} }
+  .cfg-hub-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #EFE8DA;border-radius:18px;padding:14px;cursor:pointer;box-shadow:0 1px 4px rgba(27,38,70,.06);font-family:'Helvetica Neue',Arial,sans-serif;color:var(--azul-noite)}
+  .cfg-hub-item:active{background:#FBF6EC}
+  .cfg-hub-ic{width:46px;height:46px;border-radius:14px;background:var(--azul-noite);color:#E8C9A0;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .cfg-hub-tx{flex:1;min-width:0}
+  .cfg-hub-tx b{display:block;font-size:16px}
+  .cfg-hub-tx small{display:block;font-size:12px;color:#6B7180;line-height:1.35;margin-top:1px}
+  .cfg-hub-st{display:block;font-size:11.5px;font-weight:700;margin-top:4px;color:#6B7180}
+  .cfg-hub-st.ok{color:#1F7A45}.cfg-hub-st.av{color:#A06A00}
+  .cfg-hub-ar{color:#C9A774;font-size:24px;flex:none}
+  .cfg-voltar-linha{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .cfg-voltar-linha h2{margin:0}
+  .cfg-voltar{width:38px;height:38px;border-radius:50%;border:0;background:#F0EADF;color:var(--azul-noite);font-size:22px;line-height:1;cursor:pointer;flex:none}
+  #cfgOriginal{display:none}
+  .cfg-sec{display:none}.cfg-sec.on{display:block}
+  #cfgRodape .btn-acoes{margin-top:16px}
+  .cfg-resumo{display:block;font-weight:400;font-size:12px;color:#6B7180;margin-top:2px;font-family:'Helvetica Neue',Arial,sans-serif}
+
   .cfg-conteudo{
     display:none;
     padding-bottom:14px;
@@ -1648,7 +1669,12 @@ header{background:#1B2646 !important;}
 
   <div id="painelConfig">
     <div class="card">
-      <h2>Minhas tarifas</h2>
+      <h2 id="cfgTituloHub">Minhas tarifas</h2>
+      <div class="cfg-voltar-linha" id="cfgVoltarLinha" hidden><button type="button" class="cfg-voltar" id="cfgVoltar" aria-label="Voltar">‹</button><h2 id="cfgTituloSec"></h2></div>
+      <div id="cfgHub" class="cfg-hub"></div>
+      <div id="cfgSecoes"></div>
+      <div id="cfgRodape" hidden></div>
+      <div id="cfgOriginal">
 
 
       <div class="cfg-grupo">
@@ -2000,6 +2026,7 @@ header{background:#1B2646 !important;}
           <input type="file" id="inputBackup" accept="application/json" style="display:none;">
         </div>
       </div>
+      </div>
     </div>
   </div>
 
@@ -2332,11 +2359,11 @@ header{background:#1B2646 !important;}
       <div class="rel-seg"><button type="button" data-relest="todos">Todos</button><button type="button" data-relest="recebidos">Só recebidos</button><button type="button" data-relest="areceber">Só a receber</button></div>
       <div class="rel-prev"><span id="relPrevN"></span><b id="relPrevT"></b></div>
       <div class="rel-btns"><button type="button" class="rel-b-pdf" id="relPdf">⬇ PDF</button><button type="button" class="rel-b-xls" id="relXls">⬇ Excel</button></div>
-      <p class="rel-nota">Os teus dados (nome, NIF, licença) vêm de <b>Minhas tarifas › Dados legais</b>. O ficheiro abre a partilha do telemóvel: guarda, envia por WhatsApp ou e-mail.</p>
+      <p class="rel-nota">Os teus dados (nome, NIF, licença) vêm de <b>Minhas tarifas › O meu negócio</b>. O ficheiro abre a partilha do telemóvel: guarda, envia por WhatsApp ou e-mail.</p>
     </div>
   </div>
 </div>
-<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.39.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
+<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.40.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
 
 </main>
 
@@ -4131,6 +4158,98 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     }
   }
 
+
+  // ── v9.40: Minhas tarifas por assuntos (mesmos grupos, campos e ligações; só muda onde estão) ──
+  const CFG_SECOES = [
+    { id:'precos',   ic:'💶', t:'Preços',              d:'Transfer, espera e noturno, por hora, extras, mensagem de orçamento', g:['calculadora','espera','hora','extras','mensagem'], aplicar:true, repor:true },
+    { id:'negocio',  ic:'🏢', t:'O meu negócio',       d:'Empresa/operador, motorista, viatura, IVA do recibo', g:['empresa','motorista','viatura','recibo'], aplicar:true },
+    { id:'site',     ic:'🌐', t:'Site e clientes',     d:'Link de pedidos, sobre mim, galeria, avaliações, clientes salvos, parceiros', g:['#grupoLinkPedidos','perfil','galeria','avaliacoes','clientes','parceiros'], aplicar:true },
+    { id:'ligacoes', ic:'🔌', t:'Ligações',            d:'Conta e sincronização, Agenda Google, pagamentos, Finance Drive, integrações', g:['#btnAbrirAuth','agendag','pagonline','financedrive','integracoes','#grupoCodigoConvite'] },
+    { id:'backup',   ic:'💾', t:'Cópias de segurança', d:'Backup completo, copiar/colar configuração', g:['backup','copiarcolar'] }
+  ];
+  let cfgSecaoAtual = null;
+  function cfgGrupoDe(ref){
+    if(ref[0] === '#'){ const el = document.getElementById(ref.slice(1)); return el ? el.closest('.cfg-grupo') : null; }
+    const t = document.querySelector(`#painelConfig [data-acordeao="${ref}"]`); return t ? t.closest('.cfg-grupo') : null;
+  }
+  (function montarSecoesCfg(){
+    const caixa = document.getElementById('cfgSecoes'), orig = document.getElementById('cfgOriginal');
+    CFG_SECOES.forEach(sec=>{
+      const d = document.createElement('div'); d.className = 'cfg-sec'; d.dataset.sec = sec.id;
+      sec.g.forEach(ref=>{ const g = cfgGrupoDe(ref); if(g){ g.style.marginTop = ''; g.style.borderTop = ''; g.style.paddingTop = ''; d.appendChild(g); } else console.warn('cfg: grupo em falta', ref); });
+      caixa.appendChild(d);
+    });
+    const acoes = document.getElementById('btnAplicar').closest('.btn-acoes');
+    document.getElementById('cfgRodape').appendChild(acoes);
+    // nada pode ficar esquecido no contentor original
+    const resto = orig.querySelectorAll('.cfg-grupo');
+    if(resto.length){ console.warn('cfg: grupos sem secção', resto.length); const outros = caixa.querySelector('[data-sec="ligacoes"]'); resto.forEach(g=>outros.appendChild(g)); }
+  })();
+  function cfgVal(id){ const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
+  function cfgEurTxt(v){ const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? '€' + (Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')) : '—'; }
+  function cfgEstadoSecao(id){
+    try{
+      if(id === 'precos') return { c:'ok', t:`Sedan ${cfgEurTxt(cfgVal('cfg_ct_hora_sedan'))}/h · Van ${cfgEurTxt(cfgVal('cfg_ct_hora_van'))}/h · Por hora ${cfgEurTxt(cfgVal('cfg_hora_valor'))}` };
+      if(id === 'negocio'){
+        const falta = [['cfg_leg_empresa','nome da empresa'],['cfg_leg_nif','NIF da empresa'],['cfg_leg_licenca','licença'],['cfg_leg_motorista','nome do motorista'],['cfg_carro_matricula','matrícula']].filter(x=>!cfgVal(x[0])).map(x=>x[1]);
+        return falta.length ? { c:'av', t:'⚠ Falta: ' + falta.slice(0,2).join(', ') + (falta.length > 2 ? ` e mais ${falta.length - 2}` : '') } : { c:'ok', t:'✓ Dados completos' };
+      }
+      if(id === 'site'){
+        const lp = document.getElementById('grupoLinkPedidos'), n = (typeof lerClientes === 'function') ? lerClientes().length : 0;
+        const link = lp && lp.style.display !== 'none';
+        const conta = !!(window.TrajetoCloud && window.TrajetoCloud.utilizadorAtual);
+        const partes = [link ? 'Link de pedidos ativo' : (conta ? '' : 'Entra na conta para ter o link de pedidos'), n === 1 ? '1 cliente salvo' : n + ' clientes salvos'].filter(Boolean);
+        return { c: link ? 'ok' : '', t: partes.join(' · ') };
+      }
+      if(id === 'ligacoes'){
+        const conta = !!(window.TrajetoCloud && window.TrajetoCloud.utilizadorAtual);
+        if(!conta) return { c:'av', t:'⚠ Sem sessão: entra para sincronizar' };
+        let ag = false; try{ ag = !!agInfo().ligado; }catch(e){}
+        let fd = 'nao'; try{ fd = infoEstadoFD().estado; }catch(e){}
+        return { c: fd === 'av' ? 'av' : (ag && fd === 'ok') ? 'ok' : '', t: 'Conta ✓ · Agenda ' + (ag ? '✓' : '—') + ' · Finance Drive ' + (fd === 'ok' ? '✓' : fd === 'av' ? '⚠' : '—') };
+      }
+      if(id === 'backup'){
+        const u = localStorage.getItem('trajeto_ultimo_backup');
+        if(!u) return { c:'av', t:'Último backup: nunca' };
+        const dias = Math.floor((Date.now() - new Date(u).getTime()) / 864e5);
+        return { c: dias > 30 ? 'av' : 'ok', t: 'Último backup: ' + new Date(u).toLocaleDateString('pt-PT') + (dias > 30 ? ' · faz um novo' : '') };
+      }
+    }catch(e){ console.warn('cfg estado', id, e); }
+    return { c:'', t:'' };
+  }
+  function renderCfgHub(){
+    const h = document.getElementById('cfgHub'); if(!h) return;
+    h.innerHTML = CFG_SECOES.map(sec=>{ const e = cfgEstadoSecao(sec.id);
+      return `<button type="button" class="cfg-hub-item" data-abrir-sec="${sec.id}"><span class="cfg-hub-ic">${sec.ic}</span><span class="cfg-hub-tx"><b>${sec.t}</b><small>${sec.d}</small>${e.t ? `<span class="cfg-hub-st ${e.c}">${escHtml(e.t)}</span>` : ''}</span><span class="cfg-hub-ar">›</span></button>`; }).join('');
+    h.querySelectorAll('[data-abrir-sec]').forEach(b=>b.addEventListener('click', ()=>cfgAbrirSecao(b.dataset.abrirSec)));
+  }
+  function cfgAbrirSecao(id){
+    const sec = CFG_SECOES.find(x=>x.id === id); if(!sec) return;
+    cfgSecaoAtual = id;
+    document.getElementById('cfgTituloHub').hidden = true; document.getElementById('cfgHub').hidden = true;
+    document.getElementById('cfgVoltarLinha').hidden = false; document.getElementById('cfgTituloSec').textContent = sec.ic + ' ' + sec.t;
+    document.querySelectorAll('#cfgSecoes .cfg-sec').forEach(d=>d.classList.toggle('on', d.dataset.sec === id));
+    const rod = document.getElementById('cfgRodape'); rod.hidden = !sec.aplicar;
+    document.getElementById('btnResetar').hidden = !sec.repor;
+    const p = document.getElementById('painelConfig'); if(p) p.scrollIntoView({ block:'start' });
+  }
+  function cfgVoltarHub(){
+    cfgSecaoAtual = null;
+    document.getElementById('cfgTituloHub').hidden = false; document.getElementById('cfgHub').hidden = false;
+    document.getElementById('cfgVoltarLinha').hidden = true; document.getElementById('cfgRodape').hidden = true;
+    document.querySelectorAll('#cfgSecoes .cfg-sec').forEach(d=>d.classList.remove('on'));
+    renderCfgHub();
+  }
+  // abre a secção certa e o grupo pedido (usado por atalhos de outras partes do app)
+  function cfgAbrirGrupo(chave){
+    const sec = CFG_SECOES.find(x=>x.g.includes(chave)); if(sec) cfgAbrirSecao(sec.id);
+    const t = document.querySelector(`#painelConfig [data-acordeao="${chave}"]`), c = document.querySelector(`#painelConfig [data-conteudo="${chave}"]`);
+    if(t && c && !c.classList.contains('aberto')) t.click();
+    return t;
+  }
+  document.getElementById('cfgVoltar').addEventListener('click', cfgVoltarHub);
+  window.TrajetoCfg = { CFG_SECOES, cfgAbrirSecao, cfgVoltarHub, cfgAbrirGrupo, renderCfgHub, cfgEstadoSecao };
+
   document.querySelectorAll('#painelConfig [data-acordeao]').forEach(titulo=>{
     titulo.addEventListener('click', ()=>{
       const chave = titulo.dataset.acordeao;
@@ -4210,6 +4329,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
         document.getElementById(id).style.display = 'none';
       });
       p.style.display = 'block';
+      cfgVoltarHub();
     } else {
       fecharPainelConfig();
     }
@@ -4388,7 +4508,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     publicarServicoHora(true);
     calcularTransfer();
     if(galeriaGrandeDemais){
-      document.querySelector('[data-acordeao="galeria"]').scrollIntoView({behavior:'smooth', block:'start'});
+      const tg = cfgAbrirGrupo('galeria'); if(tg) setTimeout(()=>tg.scrollIntoView({behavior:'smooth', block:'start'}), 60);
     } else {
       fecharPainelConfig();
     }
@@ -7874,9 +7994,8 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
   document.getElementById('btnEstadoFD').addEventListener('click', ()=>{
     document.getElementById('btnConfig').click();
     setTimeout(()=>{
-      const t = document.querySelector('[data-acordeao="financedrive"]'), c = document.querySelector('[data-conteudo="financedrive"]');
-      if(t && c && !c.classList.contains('aberto') && getComputedStyle(c).display === 'none') t.click();
-      if(t) t.scrollIntoView({ behavior:'smooth', block:'center' });
+      const t = cfgAbrirGrupo('financedrive');
+      if(t) setTimeout(()=>t.scrollIntoView({ behavior:'smooth', block:'center' }), 60);
     }, 80);
   });
   setInterval(renderEstadoFD, 60000);
@@ -9167,6 +9286,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
 
   // ---------- Backup completo ----------
   document.getElementById('btnExportarBackup').addEventListener('click', ()=>{
+    try{ localStorage.setItem('trajeto_ultimo_backup', new Date().toISOString()); }catch(e){}
     const dados = {
       versaoBackup: 1,
       exportadoEm: new Date().toISOString(),
