@@ -908,6 +908,39 @@
   /* ===== v9.22: Dados do serviço (para mostrar numa fiscalização) ===== */
   .cr-dados{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; width:54px; height:46px; margin-left:auto; border:none; border-radius:12px; background:#D9BF8F; color:var(--azul-noite); font:800 10.5px 'Helvetica Neue', Arial, sans-serif; cursor:pointer; flex-shrink:0; }
   .cr-dados span{ font-size:18px; line-height:1; }
+
+  /* v9.39 relatório */
+  .btn-rel-fat{ display:flex; width:100%; align-items:center; justify-content:center; gap:8px; margin:10px 0 4px; padding:12px 14px; border:1.5px solid #C9A774; border-radius:12px; background:#FBF6EC; color:var(--azul-noite); font:700 15px 'Helvetica Neue', Arial, sans-serif; cursor:pointer; }
+  .btn-rel-fat span{ font-weight:500; font-size:12px; color:#8a7f66; }
+  .rel-ov{ display:none; position:fixed; inset:0; z-index:2600; }
+  .rel-ov.aberto{ display:block; }
+  .rel-fundo{ position:absolute; inset:0; background:rgba(11,25,44,.55); }
+  .rel-folha{ position:absolute; left:0; right:0; bottom:0; max-height:calc(100% - env(safe-area-inset-top,0px) - 28px); max-width:560px; margin:0 auto; background:#fff; border-radius:20px 20px 0 0; display:flex; flex-direction:column; box-shadow:0 -10px 40px rgba(0,0,0,.25); font-family:'Helvetica Neue', Arial, sans-serif; color:var(--azul-noite); }
+  .rel-pega{ width:40px; height:4px; border-radius:4px; background:#DDD5C6; margin:8px auto 0; }
+  .rel-cab{ display:flex; align-items:center; justify-content:space-between; padding:10px 16px 10px; border-bottom:1px solid #E9E2D6; }
+  .rel-cab b{ font-size:17px; }
+  .rel-x{ border:0; background:#F4EFE7; width:32px; height:32px; border-radius:50%; font-size:15px; cursor:pointer; color:var(--azul-noite); }
+  .rel-corpo{ overflow:auto; padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px)); }
+  .rel-lab{ font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#8a7f66; margin:14px 0 6px; }
+  .rel-seg{ display:flex; background:#F4EFE7; border-radius:10px; padding:3px; gap:3px; }
+  .rel-seg button{ flex:1; border:0; background:transparent; padding:9px 4px; border-radius:8px; font:600 13.5px 'Helvetica Neue', Arial, sans-serif; color:#5b6070; cursor:pointer; }
+  .rel-seg button.on{ background:#fff; color:var(--azul-noite); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .rel-nav{ display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+  .rel-nav button{ width:38px; height:34px; border:1px solid #E9E2D6; background:#fff; border-radius:9px; cursor:pointer; color:var(--azul-noite); }
+  .rel-nav button:disabled{ opacity:.35; }
+  .rel-nav span{ font-weight:700; font-size:14.5px; }
+  .rel-nav[hidden], .rel-datas[hidden]{ display:none !important; }
+  .rel-datas{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; align-items:start; }
+  .rel-datas label{ margin:0 !important; min-width:0; font-size:12px; color:#6B7180; display:flex; flex-direction:column; gap:4px; }
+  .rel-datas input, .rel-sel{ width:100%; box-sizing:border-box; padding:10px; border:1px solid #E0D8C8; border-radius:10px; font:15px 'Helvetica Neue', Arial, sans-serif; background:#fff; color:var(--azul-noite); }
+  .rel-prev{ display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding:12px 14px; background:#FBF6EC; border-radius:12px; font-size:14px; }
+  .rel-prev b{ font-size:18px; }
+  .rel-btns{ display:flex; gap:10px; margin-top:12px; }
+  .rel-btns button{ flex:1; padding:14px; border-radius:12px; border:0; font:700 15.5px 'Helvetica Neue', Arial, sans-serif; cursor:pointer; }
+  .rel-b-pdf{ background:var(--azul-noite); color:#fff; }
+  .rel-b-xls{ background:#1F7A45; color:#fff; }
+  .rel-btns button:disabled{ opacity:.4; }
+  .rel-nota{ font-size:12px; color:#6B7180; line-height:1.45; margin:12px 0 0; }
   .dsv-overlay{ display:none; position:fixed; inset:0; z-index:2500; }
   .dsv-overlay.aberto{ display:block; }
   .dsv-fundo{ position:absolute; inset:0; background:rgba(11,25,44,.55); }
@@ -2241,6 +2274,7 @@ header{background:#1B2646 !important;}
         <button id="fatNext">▶</button>
       </div>
       <div class="fat-periodo-total" id="fatPeriodoTotal">€0</div>
+      <button type="button" class="btn-rel-fat" id="btnRelFat">📄 Relatório deste período <span>PDF · Excel</span></button>
       <div class="fat-formas" id="fatFormas" hidden></div>
     </div>
 
@@ -2281,7 +2315,28 @@ header{background:#1B2646 !important;}
     <p class="nota">Os serviços por hora agendados ficam em "📅 Agendados". Os que estão em andamento aparecem a partir do momento em que tocas em "🚗 Ir buscar cliente" no agendamento. O tempo só começa a contar quando tocas em "▶️ Iniciar" (cliente no carro). Ao finalizar, o valor é calculado pela regra definida em "Minhas tarifas" e podes enviar o resumo ao cliente. O agendamento só sai da lista quando o marcares como "Concluído".</p>
   </div>
 
-  <p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.37.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
+  
+<div class="rel-ov" id="relOv" aria-hidden="true">
+  <div class="rel-fundo"></div>
+  <div class="rel-folha" role="dialog" aria-label="Relatório de serviços">
+    <div class="rel-pega"></div>
+    <div class="rel-cab"><b>📄 Relatório de serviços</b><button type="button" class="rel-x" id="relFechar" aria-label="Fechar">✕</button></div>
+    <div class="rel-corpo">
+      <div class="rel-lab">Período</div>
+      <div class="rel-seg"><button type="button" data-relmodo="dia">Dia</button><button type="button" data-relmodo="semana">Semana</button><button type="button" data-relmodo="mes">Mês</button><button type="button" data-relmodo="datas">Datas…</button></div>
+      <div class="rel-nav" id="relNav"><button type="button" id="relPrev" aria-label="Anterior">◀</button><span id="relPerLabel"></span><button type="button" id="relNext" aria-label="Seguinte">▶</button></div>
+      <div class="rel-datas" id="relDatas" hidden><label>De<input type="date" id="relDe"></label><label>Até<input type="date" id="relAte"></label></div>
+      <div class="rel-lab">Fornecedor</div>
+      <select id="relForn" class="rel-sel"></select>
+      <div class="rel-lab">Serviços</div>
+      <div class="rel-seg"><button type="button" data-relest="todos">Todos</button><button type="button" data-relest="recebidos">Só recebidos</button><button type="button" data-relest="areceber">Só a receber</button></div>
+      <div class="rel-prev"><span id="relPrevN"></span><b id="relPrevT"></b></div>
+      <div class="rel-btns"><button type="button" class="rel-b-pdf" id="relPdf">⬇ PDF</button><button type="button" class="rel-b-xls" id="relXls">⬇ Excel</button></div>
+      <p class="rel-nota">Os teus dados (nome, NIF, licença) vêm de <b>Minhas tarifas › Dados legais</b>. O ficheiro abre a partilha do telemóvel: guarda, envia por WhatsApp ou e-mail.</p>
+    </div>
+  </div>
+</div>
+<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.39.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
 
 </main>
 
@@ -8709,6 +8764,253 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     `;
     }).join('');
   }
+
+  // ── v9.39: Relatório de serviços por fornecedor (PDF e Excel, gerados no telemóvel) ──
+  const REL = { modo: 'mes', offset: 0, de: '', ate: '', forn: '__todos', est: 'todos' };
+  function relValor(ag){ const v = parseFloat(String(ag.valor == null ? '' : ag.valor).replace(/\s/g, '').replace(',', '.')); return isFinite(v) ? v : 0; }
+  function relNormForn(f){ return String(f || '').trim().toLowerCase(); }
+  function relFornecedores(){
+    const m = new Map(); let semForn = false;
+    lerAgendamentos().filter(a => a && a.realizado).forEach(a => { const f = String(a.fornecedor || '').trim(); if(!f){ semForn = true; return; } const k = relNormForn(f); if(!m.has(k)) m.set(k, f); });
+    const lista = [...m.values()].sort((a, b) => a.localeCompare(b, 'pt'));
+    return { lista, semForn };
+  }
+  function relPeriodo(){
+    if(REL.modo === 'datas'){
+      let de = REL.de || hojeISO(), ate = REL.ate || de; if(ate < de){ const t = de; de = ate; ate = t; }
+      return { inicio: de, fim: ate, label: de.split('-').reverse().join('/') + ' a ' + ate.split('-').reverse().join('/') };
+    }
+    return getPeriodo(REL.modo, REL.offset);
+  }
+  function relRotas(ag){
+    const de = String(ag.partida || '').trim();
+    if(ag.tipo === 'tour') return { de: de || '—', para: 'Tour: ' + (ag.tourNome || 'Tour') };
+    if(ag.tipo === 'hora'){ const ch = String(ag.chegada || '').trim(); return { de: de || '—', para: (ch && ch !== de ? ch + ' · ' : '') + 'Serviço por hora' + (ag.hMinCobrados ? ' (' + fmtDur(ag.hMinCobrados) + ')' : '') }; }
+    const par = Array.isArray(ag.paragens) ? ag.paragens.filter(Boolean) : [];
+    return { de: de || '—', para: (String(ag.chegada || '').trim() || '—') + (par.length ? ' (via ' + par.join(', ') + ')' : '') };
+  }
+  function relDados(){
+    const p = relPeriodo();
+    let lista = lerAgendamentos().filter(a => a && a.realizado && a.data && a.data >= p.inicio && a.data <= p.fim);
+    if(REL.forn === '__sem') lista = lista.filter(a => !String(a.fornecedor || '').trim());
+    else if(REL.forn !== '__todos') lista = lista.filter(a => relNormForn(a.fornecedor) === REL.forn);
+    if(REL.est === 'recebidos') lista = lista.filter(a => a.pagamento === 'recebido');
+    else if(REL.est === 'areceber') lista = lista.filter(a => a.pagamento !== 'recebido');
+    lista.sort((a, b) => ((a.data || '') + (a.hora || '')).localeCompare((b.data || '') + (b.hora || '')));
+    const linhas = lista.map(a => { const r = relRotas(a); return { data: a.data.split('-').reverse().join('/'), hora: a.hora || '', cliente: String(a.cliente || '').trim() || '—', de: r.de, para: r.para, valor: relValor(a), recebido: a.pagamento === 'recebido', forn: String(a.fornecedor || '').trim() }; });
+    const cent = x => Math.round(x * 100);
+    const totC = linhas.reduce((s, l) => s + cent(l.valor), 0), recC = linhas.filter(l => l.recebido).reduce((s, l) => s + cent(l.valor), 0);
+    const fl = relFornecedores();
+    const fornNome = REL.forn === '__todos' ? 'Todos' : REL.forn === '__sem' ? 'Sem fornecedor' : (fl.lista.find(f => relNormForn(f) === REL.forn) || REL.forn);
+    return { periodo: p, linhas, total: totC / 100, recebido: recC / 100, aReceber: (totC - recC) / 100, fornNome, estNome: REL.est === 'recebidos' ? 'Só recebidos' : REL.est === 'areceber' ? 'Só a receber' : 'Todos' };
+  }
+  function relEuro(v){ return '€' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function relEmissor(){
+    const lg = lerLegal(), nome = (lg.motorista || localStorage.getItem('trajeto_nome') || '').trim();
+    let email = ''; try{ const u = window.TrajetoCloud && window.TrajetoCloud.utilizadorAtual; email = (u && u.email) || ''; }catch(e){}
+    const wa = String(localStorage.getItem('trajeto_whatsapp') || '').replace(/\D/g, '');
+    const tel = wa ? '+' + wa.replace(/^(351)(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4') : '';
+    // motorista: só os campos preenchidos
+    const lMot = lg.nifMot ? 'NIF do motorista ' + lg.nifMot : '';
+    // operador: só os campos preenchidos
+    const lic = lg.licenca ? (/^licen/i.test(lg.licenca) ? lg.licenca : 'Licença ' + lg.licenca) : '';
+    const partesOp = [lg.nif ? 'NIF ' + lg.nif : '', lic].filter(Boolean);
+    const lOp = (lg.empresa || partesOp.length) ? 'Operador' + (lg.empresa ? ': ' + lg.empresa : '') + (partesOp.length ? (lg.empresa ? ' · ' : ': ') + partesOp.join(' · ') : '') : '';
+    const lCont = [email, tel].filter(Boolean).join(' · ');
+    return { nome: nome || lg.empresa || 'Trajeto Transfer', linhas: [lMot, lOp, lCont, 'trajetotransfer.pt'].filter(Boolean) };
+  }
+  function relNomeFich(d, ext){
+    const limpa = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'Todos';
+    return 'Trajeto_Relatorio_' + limpa(d.fornNome) + '_' + d.periodo.inicio + (d.periodo.fim !== d.periodo.inicio ? '_a_' + d.periodo.fim : '') + '.' + ext;
+  }
+  // logótipo (pin + "Trajeto TRANSFER") desenhado em vetores a partir do SVG do cabeçalho
+  function relLogoOps(x, yTop, h, H){
+    const ops = [], pin = document.querySelector('.logo-pin'), txt = document.querySelector('.logo-txt');
+    const desenhar = (svg, ox, alt, cores) => {
+      if(!svg) return 0;
+      const vb = (svg.getAttribute('viewBox') || '0 0 1 1').split(/\s+/).map(Number), s = alt / vb[3];
+      svg.querySelectorAll('path').forEach(p => {
+        const cor = cores[(p.getAttribute('fill') || '').toUpperCase()] || '#1B2646';
+        const d = p.getAttribute('d') || '', partes = d.match(/[MLZ]|-?\d*\.?\d+/gi) || [];
+        let o = tjPdfCor(cor) + ' rg ', i = 0;
+        while(i < partes.length){
+          const c = partes[i].toUpperCase();
+          if(c === 'Z'){ o += 'h '; i++; continue; }
+          if(c === 'M' || c === 'L'){ const px = ox + (parseFloat(partes[i + 1]) - vb[0]) * s, py = H - (yTop + (parseFloat(partes[i + 2]) - vb[1]) * s); o += px.toFixed(2) + ' ' + py.toFixed(2) + (c === 'M' ? ' m ' : ' l '); i += 3; continue; }
+          i++;
+        }
+        ops.push(o + 'f*');
+      });
+      return vb[2] * s;
+    };
+    const wPin = desenhar(pin, x, h, { '#F0D9B9': '#C9A774', '#E58B56': '#E58B56' });
+    desenhar(txt, x + wPin + 6, h * 0.62, { '#F0D9B9': '#1B2646', '#E58B56': '#C9A774' });
+    return ops;
+  }
+  function gerarRelatorioPDF(d){
+    const W = 595.28, H = 841.89, M = 40, CW = W - 2 * M, NAVY = '#1B2646', GOLD = '#C9A774', MUT = '#6B7180', LINE = '#E9E2D6', ZEB = '#FBF9F5';
+    const pags = []; let ops = null, y = 0;
+    const rect = (x, yy, w, h, cor) => ops.push(tjPdfCor(cor) + ' rg ' + x.toFixed(2) + ' ' + (H - yy - h).toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + ' re f');
+    const linha = (x1, yy, x2, cor, lw) => ops.push(tjPdfCor(cor) + ' RG ' + (lw || 0.6) + ' w ' + x1.toFixed(2) + ' ' + (H - yy).toFixed(2) + ' m ' + x2.toFixed(2) + ' ' + (H - yy).toFixed(2) + ' l S');
+    const texto = (t, x, yy, sz, o) => { o = o || {}; const b = !!o.b; t = String(t); if(o.al === 'r') x -= tjPdfLarg(t, sz, b); ops.push('BT ' + tjPdfCor(o.cor || NAVY) + ' rg /' + (o.serif ? 'F3' : b ? 'F2' : 'F1') + ' ' + sz + ' Tf ' + x.toFixed(2) + ' ' + (H - yy).toFixed(2) + ' Td (' + tjPdfTxt(t) + ') Tj ET'); };
+    const cortar = (t, sz, b, max) => { t = String(t); if(tjPdfLarg(t, sz, b) <= max) return t; while(t.length > 1 && tjPdfLarg(t + '…', sz, b) > max) t = t.slice(0, -1); return t.trim() + '…'; };
+    const em = relEmissor();
+    const COLS = [['Data', 50], ['Hora', 30], ['Cliente', 88], ['De', 118], ['Para', 118], ['Valor', 52, 'r'], ['Estado', 59]];
+    const cabTabela = () => { rect(M, y, CW, 18, NAVY); let x = M; COLS.forEach(([t, w, al]) => { texto(t, al === 'r' ? x + w - 5 : x + 5, y + 12.3, 8.5, { b: 1, cor: '#FFFFFF', al: al === 'r' ? 'r' : '' }); x += w; }); y += 18; };
+    const novaPag = (primeira) => {
+      ops = []; pags.push(ops);
+      relLogoOps(M, 30, 34, H).forEach(o => ops.push(o));
+      let yy = 38; texto(cortar(em.nome, 10.5, true, 250), W - M, yy, 10.5, { b: 1, al: 'r' });
+      em.linhas.forEach(l => { yy += 12.5; texto(cortar(l, 8.5, false, 280), W - M, yy, 8.5, { cor: MUT, al: 'r' }); });
+      y = Math.max(76, yy + 12); linha(M, y, W - M, GOLD, 1.4); y += 16;
+      if(!primeira){ cabTabela(); }
+    };
+    novaPag(true);
+    texto('Relatório de serviços', M, y + 12, 19, { serif: 1 }); y += 30;
+    [['Fornecedor', d.fornNome], ['Período', d.periodo.inicio.split('-').reverse().join('/') + (d.periodo.fim !== d.periodo.inicio ? ' a ' + d.periodo.fim.split('-').reverse().join('/') : '')], ['Serviços', d.estNome]].forEach(([r, v]) => { texto(r, M, y, 9, { cor: MUT }); texto(cortar(v, 9.5, true, CW - 80), M + 74, y, 9.5, { b: 1 }); y += 14; });
+    y += 4;
+    const kw = (CW - 18) / 4;
+    [['Serviços', String(d.linhas.length)], ['Total', relEuro(d.total)], ['Recebido', relEuro(d.recebido)], ['A receber', relEuro(d.aReceber)]].forEach(([r, v], i) => { const x = M + i * (kw + 6); rect(x, y, kw, 40, '#F6F2EA'); texto(r, x + 9, y + 14, 8, { cor: MUT }); texto(v, x + 9, y + 31, 13, { b: 1 }); });
+    y += 54;
+    cabTabela();
+    if(!d.linhas.length){ texto('Sem serviços neste período para este fornecedor.', M + 5, y + 16, 9.5, { cor: MUT }); y += 26; }
+    d.linhas.forEach((l, idx) => {
+      const deL = tjQuebrar(l.de, 8.5, false, COLS[3][1] - 9), paraL = tjQuebrar(l.para, 8.5, false, COLS[4][1] - 9), cliL = tjQuebrar(l.cliente, 8.5, false, COLS[2][1] - 9);
+      const n = Math.max(deL.length, paraL.length, cliL.length, 1), h = 8 + n * 10.5;
+      if(y + h > H - 70){ novaPag(false); }
+      if(idx % 2) rect(M, y, CW, h, ZEB);
+      let x = M; const base = y + 13;
+      texto(l.data, x + 5, base, 8.5); x += COLS[0][1];
+      texto(l.hora, x + 5, base, 8.5); x += COLS[1][1];
+      cliL.forEach((t, i) => texto(t, x + 5, base + i * 10.5, 8.5)); x += COLS[2][1];
+      deL.forEach((t, i) => texto(t, x + 5, base + i * 10.5, 8.5)); x += COLS[3][1];
+      paraL.forEach((t, i) => texto(t, x + 5, base + i * 10.5, 8.5)); x += COLS[4][1];
+      texto(relEuro(l.valor), x + COLS[5][1] - 5, base, 8.5, { b: 1, al: 'r' }); x += COLS[5][1];
+      const est = l.recebido ? 'Pago' : 'A receber', ew = tjPdfLarg(est, 7.5, true) + 10;
+      rect(x + 5, base - 8.5, ew, 11.5, l.recebido ? '#E3F3EA' : '#FDF0D8'); texto(est, x + 10, base, 7.5, { b: 1, cor: l.recebido ? '#1F7A45' : '#8A5A00' });
+      y += h; linha(M, y, W - M, LINE);
+    });
+    if(y + 24 > H - 70) novaPag(false);
+    y += 16; texto('Total', M + CW - COLS[6][1] - COLS[5][1] - 8, y, 10, { b: 1, al: 'r' }); texto(relEuro(d.total), M + CW - COLS[6][1] - 5, y, 10, { b: 1, al: 'r' });
+    const quando = new Date().toLocaleString('pt-PT', { dateStyle: 'short', timeStyle: 'short' });
+    pags.forEach((p, i) => { ops = p; linha(M, H - 40, W - M, LINE); texto('Gerado em ' + quando + ' · Trajeto Transfer', M, H - 26, 8, { cor: MUT }); texto('Página ' + (i + 1) + ' de ' + pags.length, W - M, H - 26, 8, { cor: MUT, al: 'r' }); });
+    const objs = [], add = s => { objs.push(s); return objs.length; };
+    add('<< /Type /Catalog /Pages 2 0 R >>'); add('PAGES');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>');
+    const info = add('<< /Title (' + tjPdfTxt('Relatório de serviços - ' + d.fornNome) + ') /Producer (Trajeto) >>'), kids = [];
+    pags.forEach(p => { const c = p.join('\n'); const ci = add('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream'); kids.push(add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ' + ci + ' 0 R >>') + ' 0 R'); });
+    objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+    let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'; const offs = [];
+    objs.forEach((o, i) => { offs.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    const xref = out.length; out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    offs.forEach(n => { out += ('0000000000' + n).slice(-10) + ' 00000 n \n'; });
+    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R /Info ' + info + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    const u = new Uint8Array(out.length); for(let i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+    return { bytes: u, nome: relNomeFich(d, 'pdf'), tipo: 'application/pdf' };
+  }
+  // ── Excel (.xlsx real, sem bibliotecas: zip "store" + XML) ──
+  const REL_CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function relCrc(u){ let c = 0xFFFFFFFF; for(let i = 0; i < u.length; i++) c = REL_CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function relZip(fich){
+    const enc = new TextEncoder(), partes = [], cent = []; let off = 0;
+    const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+    fich.forEach(([nome, txt]) => {
+      const n = enc.encode(nome), dados = enc.encode(txt), crc = relCrc(dados);
+      const loc = new Uint8Array([0x50, 0x4B, 3, 4, ...u16(20), 0, 0, 0, 0, 0, 0, 0x21, 0, ...u32(crc), ...u32(dados.length), ...u32(dados.length), ...u16(n.length), 0, 0]);
+      partes.push(loc, n, dados);
+      cent.push(new Uint8Array([0x50, 0x4B, 1, 2, ...u16(20), ...u16(20), 0, 0, 0, 0, 0, 0, 0x21, 0, ...u32(crc), ...u32(dados.length), ...u32(dados.length), ...u16(n.length), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(off)]), n);
+      off += loc.length + n.length + dados.length;
+    });
+    const tamCent = cent.reduce((s, p) => s + p.length, 0);
+    const fim = new Uint8Array([0x50, 0x4B, 5, 6, 0, 0, 0, 0, ...u16(fich.length), ...u16(fich.length), ...u32(tamCent), ...u32(off), 0, 0]);
+    const tudo = [...partes, ...cent, fim], tot = tudo.reduce((s, p) => s + p.length, 0), u = new Uint8Array(tot); let p = 0;
+    tudo.forEach(x => { u.set(x, p); p += x.length; });
+    return u;
+  }
+  function gerarRelatorioXLSX(d){
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+    const col = i => String.fromCharCode(65 + i);
+    const str = (r, c, t, s) => `<c r="${col(c)}${r}" t="inlineStr"${s ? ` s="${s}"` : ''}><is><t xml:space="preserve">${esc(t)}</t></is></c>`;
+    const num = (r, c, v, s) => `<c r="${col(c)}${r}"${s ? ` s="${s}"` : ''}><v>${v}</v></c>`;
+    const em = relEmissor(), rows = [];
+    rows.push(`<row r="1">${str(1, 0, 'Trajeto Transfer · ' + em.nome, 1)}</row>`);
+    rows.push(`<row r="2">${str(2, 0, em.linhas.join(' · '))}</row>`);
+    rows.push(`<row r="3">${str(3, 0, 'Relatório de serviços · Fornecedor: ' + d.fornNome + ' · ' + d.periodo.inicio.split('-').reverse().join('/') + ' a ' + d.periodo.fim.split('-').reverse().join('/') + ' · ' + d.estNome)}</row>`);
+    const cab = ['Data', 'Hora', 'Cliente', 'De', 'Para', 'Valor (€)', 'Estado', 'Fornecedor'];
+    rows.push(`<row r="5">${cab.map((t, i) => str(5, i, t, 2)).join('')}</row>`);
+    let r = 6;
+    d.linhas.forEach(l => {
+      const p = l.data.split('/'), serial = Math.round((Date.UTC(+p[2], +p[1] - 1, +p[0]) - Date.UTC(1899, 11, 30)) / 86400000);
+      rows.push(`<row r="${r}">${num(r, 0, serial, 4)}${str(r, 1, l.hora)}${str(r, 2, l.cliente)}${str(r, 3, l.de)}${str(r, 4, l.para)}${num(r, 5, l.valor.toFixed(2), 3)}${str(r, 6, l.recebido ? 'Pago' : 'A receber')}${str(r, 7, l.forn || '—')}</row>`);
+      r++;
+    });
+    const ult = r - 1, tr = r + 1;
+    const formula = d.linhas.length ? `<c r="F${tr}" s="5"><f>SUM(F6:F${ult})</f><v>${d.total.toFixed(2)}</v></c>` : num(tr, 5, '0', 5);
+    rows.push(`<row r="${tr}">${str(tr, 4, 'Total', 2)}${formula}</row>`);
+    const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="8" customWidth="1"/><col min="3" max="3" width="24" customWidth="1"/><col min="4" max="5" width="36" customWidth="1"/><col min="6" max="6" width="12" customWidth="1"/><col min="7" max="7" width="12" customWidth="1"/><col min="8" max="8" width="18" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData></worksheet>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="13"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+    const u = relZip([
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Relatório" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ['xl/worksheets/sheet1.xml', sheet],
+      ['xl/styles.xml', styles]
+    ]);
+    return { bytes: u, nome: relNomeFich(d, 'xlsx'), tipo: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  }
+  async function relPartilhar(g){
+    const blob = new Blob([g.bytes], { type: g.tipo });
+    try{
+      const f = new File([blob], g.nome, { type: g.tipo });
+      if(navigator.canShare && navigator.canShare({ files: [f] })){ await navigator.share({ files: [f], title: g.nome }); return; }
+    }catch(e){ if(e && e.name === 'AbortError') return; }
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = g.nome; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  function relRender(){
+    const ov = document.getElementById('relOv'); if(!ov) return;
+    ov.querySelectorAll('[data-relmodo]').forEach(b => b.classList.toggle('on', b.dataset.relmodo === REL.modo));
+    ov.querySelectorAll('[data-relest]').forEach(b => b.classList.toggle('on', b.dataset.relest === REL.est));
+    const datas = REL.modo === 'datas';
+    document.getElementById('relNav').hidden = datas; document.getElementById('relDatas').hidden = !datas;
+    if(datas){ document.getElementById('relDe').value = REL.de; document.getElementById('relAte').value = REL.ate; }
+    else { document.getElementById('relPerLabel').textContent = relPeriodo().label; document.getElementById('relNext').disabled = REL.offset >= 0; }
+    const fl = relFornecedores(), sel = document.getElementById('relForn');
+    const opts = [['__todos', 'Todos os fornecedores']].concat(fl.lista.map(f => [relNormForn(f), f]), fl.semForn ? [['__sem', 'Sem fornecedor']] : []);
+    if(!opts.some(o => o[0] === REL.forn)) REL.forn = '__todos';
+    sel.innerHTML = opts.map(o => `<option value="${escHtml(o[0])}"${o[0] === REL.forn ? ' selected' : ''}>${escHtml(o[1])}</option>`).join('');
+    const d = relDados();
+    document.getElementById('relPrevN').textContent = d.linhas.length === 1 ? '1 serviço encontrado' : d.linhas.length + ' serviços encontrados';
+    document.getElementById('relPrevT').textContent = relEuro(d.total);
+    ['relPdf', 'relXls'].forEach(id => { document.getElementById(id).disabled = !d.linhas.length; });
+  }
+  function abrirRelatorio(){
+    REL.modo = fatModo; REL.offset = fatOffset; if(!REL.de){ const p = getPeriodo(fatModo, fatOffset); REL.de = p.inicio; REL.ate = p.fim; }
+    relRender(); document.getElementById('relOv').classList.add('aberto');
+  }
+  function fecharRelatorio(){ document.getElementById('relOv').classList.remove('aberto'); }
+  (function ligarRelatorio(){
+    const ov = document.getElementById('relOv'); if(!ov) return;
+    document.getElementById('btnRelFat').addEventListener('click', abrirRelatorio);
+    ov.querySelector('.rel-fundo').addEventListener('click', fecharRelatorio);
+    document.getElementById('relFechar').addEventListener('click', fecharRelatorio);
+    ov.querySelectorAll('[data-relmodo]').forEach(b => b.addEventListener('click', () => { if(REL.modo !== b.dataset.relmodo){ REL.modo = b.dataset.relmodo; REL.offset = 0; } relRender(); }));
+    ov.querySelectorAll('[data-relest]').forEach(b => b.addEventListener('click', () => { REL.est = b.dataset.relest; relRender(); }));
+    document.getElementById('relPrev').addEventListener('click', () => { REL.offset -= 1; relRender(); });
+    document.getElementById('relNext').addEventListener('click', () => { REL.offset = Math.min(0, REL.offset + 1); relRender(); });
+    document.getElementById('relDe').addEventListener('change', e => { REL.de = e.target.value; relRender(); });
+    document.getElementById('relAte').addEventListener('change', e => { REL.ate = e.target.value; relRender(); });
+    document.getElementById('relForn').addEventListener('change', e => { REL.forn = e.target.value; relRender(); });
+    document.getElementById('relPdf').addEventListener('click', () => { const d = relDados(); if(d.linhas.length) relPartilhar(gerarRelatorioPDF(d)); });
+    document.getElementById('relXls').addEventListener('click', () => { const d = relDados(); if(d.linhas.length) relPartilhar(gerarRelatorioXLSX(d)); });
+    window.TrajetoRelatorio = { REL, relDados, relEmissor, gerarRelatorioPDF, gerarRelatorioXLSX, abrirRelatorio };
+  })();
 
   document.getElementById('btnGuardarAgendamento').addEventListener('click', ()=>{
     const partida = document.getElementById('ag_partida').value.trim();
