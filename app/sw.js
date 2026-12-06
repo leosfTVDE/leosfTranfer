@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trajeto-app-v9400';
+const CACHE_NAME = 'trajeto-app-v9401';
 const ASSETS = [
   './',
   './index.html',
