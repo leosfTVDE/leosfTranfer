@@ -1,4 +1,4 @@
-/* Trajeto · blog-render.js v1 (v9.42.0)
+/* Trajeto · blog-render.js v4 (v9.43.3)
    Lê o "bloco do Claude" (texto simples) e transforma-o num artigo.
    Usado pelo blog do site (blog.html) e pela pré-visualização do Painel de controlo (galeria.html).
 
@@ -132,10 +132,16 @@
     const dataTxt = data ? data.toLocaleDateString(en ? 'en-GB' : 'pt-PT', { day:'numeric', month:'long', year:'numeric' }) : '';
     const precos = en ? (a.precos_em_en || a.precos_em) : a.precos_em;
     const ctaTit = { transfer: en ? 'Transfer with Trajeto' : 'Transfer com a Trajeto', tour: en ? 'Private tour with Trajeto' : 'Tour privado com a Trajeto', hora: en ? 'Driver by the hour' : 'Motorista à hora' }[a.servico] || 'Trajeto Transfer';
-    const capa = op.capa ? `<div class="tb-capa" style="background-image:url('${String(op.capa).replace(/'/g, '%27')}')">${cat ? `<span>${esc(cat.toUpperCase())}</span>` : ''}</div>` : (cat ? `<div class="tb-capa tb-capa-vazia"><span>${esc(cat.toUpperCase())}</span></div>` : '');
+    // v3: igual à capa do site — foto grande de ponta a ponta, título por cima no topo, o carro (fundo da foto) fica livre
+    const urlCapa = op.capa ? String(op.capa).replace(/'/g, '%27').replace(/"/g, '%22') : '';
+    const metaTxt = `Leonardo · Trajeto Transfer · ${en ? 'reading time' : 'leitura de'} ${a.leitura || 3} min${dataTxt ? ' · ' + esc(dataTxt) : ''}`;
+    const topo = op.capa
+      ? `<div class="tb-hero"><img class="tb-hero-img" src="${urlCapa}" alt=""><div class="tb-hero-tx">${cat ? `<span class="tb-cat">${esc(cat.toUpperCase())}</span>` : ''}<h1>${inline(titulo)}</h1><div class="tb-meta">${metaTxt}</div></div></div>`
+      : '';
+    const capa = topo;
     return `${capa}<div class="tb-w">
-      <h1>${inline(titulo)}</h1>
-      <div class="tb-meta">Leonardo · Trajeto Transfer · ${en ? 'reading time' : 'leitura de'} ${a.leitura || 3} min${dataTxt ? ' · ' + esc(dataTxt) : ''}</div>
+      ${op.capa ? '' : `${cat ? `<span class="tb-cat tb-cat-s">${esc(cat.toUpperCase())}</span>` : ''}<h1>${inline(titulo)}</h1>
+      <div class="tb-meta">${metaTxt}</div>`}
       ${precos ? `<div class="tb-al tb-info">💶 <b>${en ? 'Prices checked in ' : 'Preços consultados em '}${esc(precos)}.</b> ${en ? 'Fares change over time and may be slightly higher or lower. Always check before you travel.' : 'Os valores mudam com o tempo e podem estar um pouco acima ou abaixo. Confirme sempre antes de viajar.'}</div>` : ''}
       ${r.html}
       <div class="tb-cta"><h3>${esc(ctaTit)}</h3>${r.cta.length ? '<ul>' + r.cta.map(x => '<li>' + inline(x) + '</li>').join('') + '</ul>' : ''}
@@ -146,10 +152,24 @@
   }
 
   const CSS = `
-  .tb-capa{height:260px;background:#1B2646 center 30%/cover no-repeat;position:relative}
-  .tb-capa:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,38,70,0) 35%,rgba(27,38,70,.85) 100%)}
-  .tb-capa-vazia{height:120px;background:linear-gradient(135deg,#C9A774,#1B2646)}
-  .tb-capa span{position:absolute;left:18px;bottom:16px;z-index:2;background:#C9A774;color:#1B2646;font:700 11px/1 'Helvetica Neue',Arial,sans-serif;border-radius:20px;padding:6px 11px;letter-spacing:.05em}
+  /* telemóvel: como a capa do site — foto alta de ponta a ponta, título no topo, carro livre */
+  .tb-hero{position:relative;height:clamp(520px,150vw,720px);background:#1B2646;overflow:hidden}
+  .tb-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;display:block}
+  .tb-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(27,38,70,.92) 0%,rgba(27,38,70,.70) 26%,rgba(27,38,70,0) 46%,rgba(27,38,70,0) 86%,#F9F7F3 100%)}
+  .tb-hero-tx{position:absolute;left:0;right:0;top:0;z-index:1;padding:22px 20px 0;max-width:900px;margin:0 auto}
+  .tb-hero-tx h1{font-family:'TrajetoSerif',Georgia,serif;font-weight:500;color:#fff;font-size:clamp(30px,8.6vw,56px);line-height:1.08;margin:10px 0 10px;text-shadow:0 2px 18px rgba(0,0,0,.35);text-wrap:balance}
+  .tb-hero-tx .tb-meta{color:rgba(255,255,255,.85);text-shadow:0 1px 8px rgba(0,0,0,.4);margin:0}
+  /* computador/tablet: título à esquerda no azul, foto à direita (ao alto ou deitada, o carro vê-se) */
+  @media (min-width:820px){
+    .tb-hero{height:min(600px,78vh)}
+    .tb-hero-img{left:auto;right:0;width:52%;object-position:50% 74%}
+    .tb-hero:after{background:linear-gradient(90deg,#1B2646 0%,#1B2646 46%,rgba(27,38,70,.55) 52%,rgba(27,38,70,0) 64%),linear-gradient(180deg,rgba(27,38,70,0) 88%,#F9F7F3 100%)}
+    .tb-hero-tx{top:50%;transform:translateY(-50%);left:max(40px,calc((100% - 1200px)/2 + 40px));right:auto;width:44%;max-width:560px;padding:0;margin:0}
+    .tb-hero-tx h1{font-size:clamp(36px,3.6vw,54px);text-shadow:none}
+    .tb-hero-tx .tb-meta{text-shadow:none}
+  }
+  .tb-cat{display:inline-block;background:#C9A774;color:#1B2646;font:700 11px/1 'Helvetica Neue',Arial,sans-serif;border-radius:20px;padding:6px 11px;letter-spacing:.06em}
+  .tb-cat-s{margin-bottom:10px}
   .tb-w{padding:22px 18px 18px;max-width:720px;margin:0 auto;color:#2d3550;font-family:'Helvetica Neue',Arial,sans-serif}
   .tb-w h1{font-family:'TrajetoSerif',Georgia,serif;font-size:28px;line-height:1.18;margin:0 0 8px;color:#1B2646;text-wrap:balance}
   .tb-meta{font-size:12.5px;color:#7a7f8c;margin-bottom:16px}
