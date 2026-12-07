@@ -1600,6 +1600,10 @@ header{background:#1B2646 !important;}
 #agendaFaixa{margin:-4px 0 12px}
 .agf{display:block;width:100%;text-align:left;border:1px dashed #E3CFA6;background:#FBF6EC;color:#1B2646;border-radius:12px;padding:10px 12px;font:500 13.5px 'Helvetica Neue',Arial,sans-serif;cursor:pointer}
 .agf u{color:#A88452;font-weight:700}
+.sem-net{position:fixed;top:0;left:0;right:0;z-index:3900;background:#7a4b12;color:#fff;font:600 12.5px/1.35 'Helvetica Neue',Arial,sans-serif;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 14px 6px}
+.ci-off{max-width:300px;margin:0 auto;color:#E9E2D6;font-family:'Helvetica Neue',Arial,sans-serif}
+.ci-off b{display:block;font-size:17px;margin-bottom:8px;color:#fff}.ci-off p{font-size:13.5px;line-height:1.5;margin:0 0 16px}
+.ci-off button{background:#C9A774;color:#1B2646;border:0;border-radius:12px;padding:12px 22px;font:700 15px 'Helvetica Neue',Arial,sans-serif}
 .nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4000;display:flex;align-items:center;gap:12px;background:#1B2646;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font:600 14px 'Helvetica Neue',Arial,sans-serif;white-space:nowrap}
 .nova-versao[hidden]{display:none}
 .nova-versao button{border:0;border-radius:999px;background:linear-gradient(135deg,#DCC496,#C9A774);color:#1B2646;font:700 14px 'Helvetica Neue',Arial,sans-serif;padding:8px 14px;cursor:pointer}
@@ -2384,7 +2388,7 @@ header{background:#1B2646 !important;}
     </div>
   </div>
 </div>
-<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.41.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
+<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.43.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
 
 </main>
 
@@ -2399,15 +2403,47 @@ header{background:#1B2646 !important;}
 
 <div id="novaVersao" class="nova-versao" hidden><span>✨ Nova versão disponível</span><button type="button" onclick="location.reload()">Atualizar</button></div>
 <div class="modal-overlay aberto" id="carregandoInicial" style="z-index:3500; background:var(--azul-noite);">
-  <div style="text-align:center;">
+  <div style="text-align:center;" id="ciGirar">
     <div style="width:34px; height:34px; margin:0 auto 14px; border:3px solid rgba(255,255,255,.25); border-top-color:var(--terracota); border-radius:50%; animation:girar 0.8s linear infinite;"></div>
     <p style="color:#E9E2D6; font-family:'Helvetica Neue', Arial, sans-serif; font-size:13px;">A verificar sessão...</p>
+  </div>
+  <div class="ci-off" id="ciOff" hidden style="text-align:center;">
+    <div style="font-size:34px;margin-bottom:10px" id="ciOffIc">📴</div>
+    <b id="ciOffT">Sem ligação à internet</b>
+    <p id="ciOffP">Na primeira vez que abres a app neste telemóvel é preciso internet para confirmar a tua conta. Depois disso, a app abre mesmo sem rede.</p>
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
   </div>
 </div>
 <style>@keyframes girar{to{transform:rotate(360deg);}}</style>
 <script>
   // v9.41: quem já tinha sessão abre logo com os dados guardados; a conta confirma-se em segundo plano
   try{ if(localStorage.getItem('trajeto_sessao_ok') === '1') document.getElementById('carregandoInicial').classList.remove('aberto'); }catch(e){}
+  // v9.43: sem internet na 1.ª abertura → explica e deixa tentar de novo (em vez de ficar a girar para sempre)
+  (function(){
+    const ov = document.getElementById('carregandoInicial');
+    function semNet(demora){
+      if(!ov.classList.contains('aberto')) return;
+      document.getElementById('ciGirar').hidden = true; document.getElementById('ciOff').hidden = false;
+      if(demora && navigator.onLine !== false){
+        document.getElementById('ciOffIc').textContent = '⏳';
+        document.getElementById('ciOffT').textContent = 'Está a demorar mais do que o normal';
+        document.getElementById('ciOffP').textContent = 'A internet parece fraca. Confirma os dados móveis ou o Wi-Fi e toca em "Tentar de novo".';
+      }
+    }
+    if(navigator.onLine === false) semNet(false);
+    setTimeout(()=> semNet(true), 12000);
+    window.addEventListener('online', ()=>{ if(ov.classList.contains('aberto')) location.reload(); });
+    // já com sessão e sem rede: faixa discreta no topo
+    function faixa(){
+      let f = document.getElementById('semNet');
+      if(navigator.onLine === false){
+        if(!f){ f = document.createElement('div'); f.id = 'semNet'; f.className = 'sem-net'; f.textContent = '📴 Sem internet · o que fizeres fica guardado no telemóvel e sincroniza quando a rede voltar'; document.body.appendChild(f); }
+        f.hidden = false;
+      } else if(f) f.hidden = true;
+    }
+    window.addEventListener('offline', faixa); window.addEventListener('online', faixa);
+    if(document.body) faixa(); else document.addEventListener('DOMContentLoaded', faixa);
+  })();
 </script>
 
 <div class="modal-overlay" id="gateAcesso" style="z-index:3000;">
@@ -4536,7 +4572,10 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     if(galeriaGrandeDemais){
       const tg = cfgAbrirGrupo('galeria'); if(tg) setTimeout(()=>tg.scrollIntoView({behavior:'smooth', block:'start'}), 60);
     } else {
-      fecharPainelConfig();
+      // v9.43: volta ao menu de Minhas tarifas (dá para mudar outra secção logo a seguir) e confirma que guardou
+      cfgVoltarHub();
+      const p = document.getElementById('painelConfig'); if(p) p.scrollIntoView({ block:'start' });
+      if(typeof mostrarToast === 'function') mostrarToast('✅ Alterações guardadas');
     }
   });
   document.getElementById('btnCopiar').addEventListener('click', ()=>{
@@ -4862,9 +4901,22 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
   let tipoAgendar = 'transfer';      // 'transfer' | 'hora' (formulário Agendar corrida)
   let ultimaPubHora = null;          // última configuração de "serviço por hora" publicada nesta sessão
 
+  // v9.42.0 — um serviço por hora conta no dia em que começou (hora de início), não no dia em que estava agendado
+  function dataLocalDeMs(ms){ const d = new Date(Number(ms)); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function fixarDataHora(ag){
+    if(!ag || !ag.hInicio || !isFinite(Number(ag.hInicio))) return false;
+    const d = dataLocalDeMs(ag.hInicio);
+    if(ag.data === d) return false;
+    if(ag.dataAgendada === undefined) ag.dataAgendada = ag.data || '';
+    ag.data = d;
+    return true;
+  }
   function lerAgendamentos(){
-    try{ return JSON.parse(localStorage.getItem(AG_KEY)) || []; }
+    let l;
+    try{ l = JSON.parse(localStorage.getItem(AG_KEY)) || []; }
     catch(e){ return []; }
+    if(Array.isArray(l)) l.forEach(fixarDataHora);
+    return l;
   }
   function gravarAgendamentos(lista){
     (lista || []).forEach(a => { if(a && a.realizado && a.logoPlaca) delete a.logoPlaca; });
@@ -5829,6 +5881,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     } else if(acao === 'horaIniciar'){
       ag.hEstado = 'em_curso';
       ag.hInicio = Date.now();
+      fixarDataHora(ag);
       ag.hParams = horaParams();
       delete ag.hFim; delete ag.hMinReais; delete ag.hMinCobrados;
     } else if(acao === 'horaCancelar'){
@@ -5838,11 +5891,13 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
       if(!confirm('Desfazer o início? O contador é apagado e o serviço volta ao estado "a caminho".')) return;
       ag.hEstado = 'a_caminho';
       delete ag.hInicio; delete ag.hParams;
+      if(ag.dataAgendada){ ag.data = ag.dataAgendada; } delete ag.dataAgendada;
     } else if(acao === 'horaAjustarInicio'){
       const novo = pedirHora('Hora de início (HH:MM):', ag.hInicio);
       if(novo === null) return;
       if(novo > Date.now()){ alert('A hora de início não pode ser no futuro.'); return; }
       ag.hInicio = novo;
+      fixarDataHora(ag);
     } else if(acao === 'horaFinalizar'){
       if(!confirm('Finalizar o serviço agora? O tempo deixa de contar e o valor é calculado.')) return;
       ag.hValorAntes = ag.valor;
@@ -8830,6 +8885,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     const hoje = new Date();
     const hojeStr = `${hoje.getFullYear()}-${pad(hoje.getMonth()+1)}-${pad(hoje.getDate())}`;
     const inicioSem = inicioSemana(hoje);
+    const fimSem = new Date(inicioSem); fimSem.setDate(fimSem.getDate() + 7); // segunda seguinte, 00:00
     const mesAtual = hojeStr.slice(0,7);
 
     let totalHoje = 0, totalSemana = 0, totalMes = 0;
@@ -8837,8 +8893,8 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
       const v = parseFloat(ag.valor) || 0;
       const dataAg = new Date(ag.data + 'T00:00:00');
       if(ag.data === hojeStr) totalHoje += v;
-      if(dataAg >= inicioSem) totalSemana += v;
-      if(ag.data.slice(0,7) === mesAtual) totalMes += v;
+      if(dataAg >= inicioSem && dataAg < fimSem) totalSemana += v;
+      if(String(ag.data || '').slice(0,7) === mesAtual) totalMes += v;
     });
     document.getElementById('fat_hoje').textContent = `€${totalHoje.toFixed(0)}`;
     document.getElementById('fat_semana').textContent = `€${totalSemana.toFixed(0)}`;
@@ -10344,6 +10400,61 @@ if ('serviceWorker' in navigator) {
     obterToken: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null),
     get utilizadorAtual(){ return auth.currentUser; }
   };
+</script>
+<script>
+// v9.43: botão/gesto "voltar" do Android fecha o que está aberto, em vez de sair da app
+(function(){
+  const $ = id => document.getElementById(id);
+  const vis = el => !!el && el.offsetParent !== null;
+  const aberto = id => { const e = $(id); return !!e && e.classList.contains('aberto'); };
+  const clicar = id => { const b = $(id); if(b){ b.click(); return true; } return false; };
+  function fecharModal(id){ const e = $(id); if(e) e.classList.remove('aberto'); return true; }
+  // do que está por cima para o que está por baixo
+  const PASSOS = [
+    ()=> vis($('dsvGrandeVista')) && clicar('dsvGrandeFechar'),
+    ()=>{ if(!aberto('dadosServico')) return false; const x = document.querySelector('#dadosServico .dsv-x[data-fechar-dsv]'); if(x) x.click(); else fecharModal('dadosServico'); return true; },
+    ()=> aberto('relOv') && clicar('relFechar'),
+    ()=> aberto('popupIdioma') && clicar('btnIdiomaCancelar'),
+    ()=> aberto('modalNota') && clicar('btnNotaCancelar'),
+    ()=> aberto('modalFichaCliente') && clicar('btnCancelarFicha'),
+    ()=> aberto('modalAgendarCliente') && (vis($('btnColarVoltar')) ? clicar('btnColarVoltar') : clicar('btnFecharAgendarCliente')),
+    ()=> aberto('modalAjuda') && clicar('btnFecharAjuda'),
+    ()=> aberto('popupPedidoNovo') && clicar('btnPopupPedidoFechar'),
+    ()=> aberto('modalPedirAvaliacao') && clicar('btnPedirAvNao'),
+    ()=> aberto('modalPagamento') && fecharModal('modalPagamento'),
+    ()=> aberto('modalAuth') && clicar('btnAuthFechar'),
+    // escolhas obrigatórias: o "voltar" não faz nada (não sai da app nem escolhe por ti)
+    ()=> aberto('modalPrevisao') || aberto('modalConflito') || aberto('gateAcesso') || aberto('carregandoInicial'),
+    ()=> aberto('placarOverlay') && (vis($('btnFecharPlacar2')) ? clicar('btnFecharPlacar2') : clicar('btnFecharPlacar')),
+    ()=> aberto('corridaOverlay') && clicar('btnCorridaFechar'),
+    ()=> aberto('pcDetalhe') && vis($('pcFundo')) && ($('pcFundo').click(), true),
+    ()=>{
+      const pa = $('painelAgendar'); if(!pa || pa.style.display !== 'block') return false;
+      const temDados = ['ag_cliente','ag_partida','ag_chegada','ag_telefone','ag_valor','ag_data'].some(i => $(i) && String($(i).value || '').trim());
+      if(temDados && !confirm('Sair sem guardar este agendamento?')) return true;
+      return clicar('btnCancelarAgendamento');
+    },
+    ()=>{
+      const pc = $('painelConfig'); if(!pc || pc.style.display !== 'block') return false;
+      if(!$('cfgVoltarLinha').hidden && window.TrajetoCfg){ window.TrajetoCfg.cfgVoltarHub(); return true; }
+      return clicar('btnConfig');
+    },
+    ()=>{
+      const at = document.querySelector('#segModo button.active');
+      if(at && at.dataset.v !== 'transfer'){ const t = document.querySelector('#segModo button[data-v="transfer"]'); if(t){ t.click(); return true; } }
+      return false;
+    }
+  ];
+  function voltarUmPasso(){ for(const f of PASSOS){ try{ if(f()) return true; }catch(e){ console.warn('voltar', e); } } return false; }
+  window.TrajetoVoltar = { voltarUmPasso };
+  try{
+    if(!(history.state && history.state.trjGuarda)) history.pushState({ trjGuarda: 1 }, '');
+    window.addEventListener('popstate', ()=>{
+      if(voltarUmPasso()) history.pushState({ trjGuarda: 1 }, '');
+      else history.back();   // nada aberto e já na aba principal → sai da app normalmente
+    });
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
