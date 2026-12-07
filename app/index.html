@@ -11,6 +11,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Trajeto">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash-750x1334.png">
 <meta name="theme-color" content="#1B2646">
 <meta name="robots" content="noindex, nofollow">
 <style>
@@ -1590,6 +1600,9 @@ header{background:#1B2646 !important;}
 #agendaFaixa{margin:-4px 0 12px}
 .agf{display:block;width:100%;text-align:left;border:1px dashed #E3CFA6;background:#FBF6EC;color:#1B2646;border-radius:12px;padding:10px 12px;font:500 13.5px 'Helvetica Neue',Arial,sans-serif;cursor:pointer}
 .agf u{color:#A88452;font-weight:700}
+.nova-versao{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4000;display:flex;align-items:center;gap:12px;background:#1B2646;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);font:600 14px 'Helvetica Neue',Arial,sans-serif;white-space:nowrap}
+.nova-versao[hidden]{display:none}
+.nova-versao button{border:0;border-radius:999px;background:linear-gradient(135deg,#DCC496,#C9A774);color:#1B2646;font:700 14px 'Helvetica Neue',Arial,sans-serif;padding:8px 14px;cursor:pointer}
 .agf-up{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid #C9A774;background:#FBF6EC;color:#1B2646;border-radius:14px;padding:10px 12px;font-family:'Helvetica Neue',Arial,sans-serif;cursor:pointer}
 .agf-up .agf-ic{width:38px;height:38px;border-radius:11px;background:#1B2646;color:#E8C9A0;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
 .agf-up b{display:block;font-size:15px}.agf-up small{display:block;font-size:12px;color:#7a7f8c;margin-top:1px}
@@ -2371,7 +2384,7 @@ header{background:#1B2646 !important;}
     </div>
   </div>
 </div>
-<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.40.1 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
+<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.41.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
 
 </main>
 
@@ -2384,6 +2397,7 @@ header{background:#1B2646 !important;}
   </div>
 </div>
 
+<div id="novaVersao" class="nova-versao" hidden><span>✨ Nova versão disponível</span><button type="button" onclick="location.reload()">Atualizar</button></div>
 <div class="modal-overlay aberto" id="carregandoInicial" style="z-index:3500; background:var(--azul-noite);">
   <div style="text-align:center;">
     <div style="width:34px; height:34px; margin:0 auto 14px; border:3px solid rgba(255,255,255,.25); border-top-color:var(--terracota); border-radius:50%; animation:girar 0.8s linear infinite;"></div>
@@ -2391,6 +2405,10 @@ header{background:#1B2646 !important;}
   </div>
 </div>
 <style>@keyframes girar{to{transform:rotate(360deg);}}</style>
+<script>
+  // v9.41: quem já tinha sessão abre logo com os dados guardados; a conta confirma-se em segundo plano
+  try{ if(localStorage.getItem('trajeto_sessao_ok') === '1') document.getElementById('carregandoInicial').classList.remove('aberto'); }catch(e){}
+</script>
 
 <div class="modal-overlay" id="gateAcesso" style="z-index:3000;">
   <div class="modal-card">
@@ -5174,6 +5192,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
       return;
     }
     window.TrajetoCloud.onAuthChange(async (user)=>{
+      try{ localStorage.setItem('trajeto_sessao_ok', user ? '1' : '0'); }catch(e){}
       document.getElementById('carregandoInicial').classList.remove('aberto');
       atualizarUISincronizacao();
       document.getElementById('gateAcesso').classList.toggle('aberto', !user);
@@ -6643,6 +6662,18 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
   document.getElementById('pcBtnNovo').addEventListener('click',()=> document.getElementById('btnAgendarCliente').click());
   document.getElementById('pcBtnColar').addEventListener('click',()=>{ abrirAgendarCliente(); colarAbrir(); setTimeout(()=>{ const t=document.getElementById('colarTexto'); if(t) t.focus(); },60); });
   document.getElementById('segModo').addEventListener('click',()=> setTimeout(pcAtualizarTopo,0));
+  // v9.41: lembrar o separador e voltar a ele se o iPhone tiver fechado a app há menos de 12 h
+  document.getElementById('segModo').addEventListener('click', e=>{ const b = e.target.closest('button[data-v]'); if(b){ try{ localStorage.setItem('trajeto_ultimo_modo', JSON.stringify({ v:b.dataset.v, t:Date.now() })); }catch(err){} } });
+  window.addEventListener('load', ()=>setTimeout(()=>{
+    try{
+      if(location.search || location.hash) return;                     // aberto por um link (agenda, pagamento…): não mexer
+      const u = JSON.parse(localStorage.getItem('trajeto_ultimo_modo') || 'null');
+      if(!u || !u.v || u.v === 'transfer' || Date.now() - u.t > 12 * 3600 * 1000) return;
+      const ativo = document.querySelector('#segModo button.active');
+      if(ativo && ativo.dataset.v !== 'transfer') return;               // alguém já mudou de separador
+      const b = document.querySelector(`#segModo button[data-v="${u.v}"]`); if(b && !b.hidden && b.offsetParent !== null) b.click();
+    }catch(e){}
+  }, 250));
   document.getElementById('btnConfig').addEventListener('click',()=> setTimeout(pcAtualizarTopo,0));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.getElementById('pcDetalhe').classList.contains('aberto')) pcFecharDetalhe(true); });
   // Computador: colar (⌘V / Ctrl+V) em qualquer sítio abre logo "Colar mensagem"
@@ -9445,11 +9476,11 @@ if ('serviceWorker' in navigator) {
       })
       .catch(()=>{});
 
-    let jaRecarregou = false;
+    // v9.41: quando chega uma versão nova, aparece uma faixa; nada recarrega sozinho a meio do trabalho
+    const tinhaControlador = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if(jaRecarregou) return;
-      jaRecarregou = true;
-      window.location.reload();
+      if(!tinhaControlador) return;                                    // 1.ª instalação: nada a avisar
+      const f = document.getElementById('novaVersao'); if(f) f.hidden = false;
     });
   });
 }
