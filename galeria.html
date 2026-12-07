@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#f2ead8">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-v5.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
+<script src="blog-render.js?v=1"></script>
 <style>
   *{box-sizing:border-box; margin:0; padding:0;}
   :root{
@@ -179,6 +180,23 @@
 .vis-vazio{ font-size:13px; color:#6a7378; }
 .vis-eu{ display:flex; gap:8px; align-items:center; font-size:13px; color:#3d4c52; margin-top:6px; }
 .pc-cab{ margin:0 0 14px; } .pc-tit{ margin:0; font-family:Georgia, 'Times New Roman', serif; font-weight:500; font-size:24px; color:var(--texto, #12242e); } .pc-sub{ margin:4px 0 0; font-size:13px; color:#6a7378; }
+/* v9.42.0 · Blog */
+.bl-item{ display:flex; gap:10px; align-items:center; background:var(--branco); border:1px solid var(--linha); border-radius:12px; padding:10px; margin-bottom:8px; }
+.bl-item .im{ width:64px; height:64px; flex:none; border-radius:9px; background:linear-gradient(135deg,#C9A774,#1B2646) center/cover; }
+.bl-item .tx{ flex:1; min-width:0; } .bl-item b{ display:block; font-size:14px; line-height:1.3; } .bl-item small{ font-size:12px; color:#6a7378; }
+.bl-est{ display:inline-block; font-size:11px; font-weight:bold; border-radius:999px; padding:2px 8px; margin-right:4px; }
+.bl-est.pub{ background:#e3f2e8; color:#1f7a45; } .bl-est.ras{ background:#f6ecd9; color:#8a6a2f; }
+.bl-acoes{ display:flex; flex-direction:column; gap:5px; } .bl-acoes button{ border:1px solid var(--linha); background:#fff; border-radius:8px; padding:6px 9px; font-family:inherit; font-size:12.5px; cursor:pointer; }
+.bl-ed{ background:var(--branco); border:1px solid var(--linha); border-radius:12px; padding:14px; margin-bottom:12px; }
+.bl-ed label{ display:block; font-size:13px; font-weight:bold; margin:12px 0 6px; }
+.bl-ed textarea{ width:100%; min-height:170px; border:1px solid var(--linha); border-radius:10px; padding:10px; font-family:ui-monospace,Menlo,monospace; font-size:12.5px; line-height:1.45; background:#fff; }
+.bl-ed input[type=date]{ border:1px solid var(--linha); border-radius:10px; padding:9px; font-family:inherit; font-size:14px; background:#fff; }
+.bl-fb{ font-size:13px; line-height:1.55; border-radius:10px; padding:9px 11px; margin-top:8px; } .bl-fb.ok{ background:#e3f2e8; color:#1f5a36; } .bl-fb.erro{ background:#fbe6e1; color:#9b2c1c; }
+.bl-capa{ display:flex; gap:10px; align-items:center; } .bl-capa .im{ width:110px; height:70px; border-radius:9px; background:#e6dcc8 center/cover; flex:none; }
+.bl-botoes{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; } .bl-botoes button{ flex:1; min-width:120px; padding:12px; border-radius:10px; font-family:inherit; font-size:14px; font-weight:bold; cursor:pointer; border:1px solid var(--linha); background:#fff; }
+.bl-botoes .pub{ background:var(--terracota); border-color:var(--terracota); color:#fff; }
+.bl-prev{ border:1px solid var(--linha); border-radius:14px; overflow:hidden; background:#F9F7F3; margin-top:12px; max-height:70vh; overflow-y:auto; }
+.bl-lang{ display:flex; gap:6px; margin-top:10px; } .bl-lang button{ border:1px solid var(--linha); background:#fff; border-radius:999px; padding:6px 12px; font-family:inherit; font-size:12.5px; cursor:pointer; } .bl-lang button.ativo{ background:var(--azul-doca); color:#fff; border-color:var(--azul-doca); }
 </style>
 </head>
 <body>
@@ -217,6 +235,7 @@
       <button type="button" class="aba-btn" data-aba="capa">Capa</button>
       <button type="button" class="aba-btn" data-aba="conforto">Conforto</button>
       <button type="button" class="aba-btn" data-aba="textos">Textos</button>
+      <button type="button" class="aba-btn" data-aba="blog">📝 Blog</button>
       <button type="button" class="aba-btn" data-aba="visitas">📊 Visitas</button>
     </div>
 
@@ -421,6 +440,25 @@
       <button type="button" class="btn-principal" id="btnGuardarConforto">Guardar</button>
     </div>
 
+    <div class="painel-aba" id="painelBlog" style="display:none;">
+      <p class="intro-aba">As <b>Dicas de viagem</b> do site (trajetotransfer.pt/blog). Cola o artigo que o Claude te envia, escolhe a foto de capa, vê a pré-visualização e publica. Os rascunhos não aparecem no site.</p>
+      <div id="blLista"><p class="vis-vazio">A carregar…</p></div>
+      <button type="button" class="btn-adicionar" id="blNovo">+ Novo artigo</button>
+      <div class="bl-ed" id="blEditor" hidden>
+        <b id="blEdTit" style="font-size:15px;">Novo artigo</b>
+        <label for="blTexto">1. Cola aqui o artigo que o Claude te enviou</label>
+        <textarea id="blTexto" spellcheck="false" placeholder="TITULO: …&#10;CATEGORIA: aeroporto&#10;RESUMO: …&#10;=== PT ===&#10;…"></textarea>
+        <div class="bl-fb" id="blFb" hidden></div>
+        <label>2. Foto de capa</label>
+        <div class="bl-capa"><div class="im" id="blCapaIm"></div><div><input type="file" id="blCapaFile" accept="image/*" hidden><button type="button" class="btn-escolher" id="blCapaBtn" style="padding:9px 12px;border-radius:9px;font-size:13px;">Escolher foto</button><p class="sub" style="margin:6px 0 0;font-size:12px;">Na horizontal fica melhor.</p></div></div>
+        <label for="blData">3. Data de publicação</label>
+        <input type="date" id="blData">
+        <div class="bl-lang" id="blLang"><button type="button" data-l="pt" class="ativo">Ver em PT</button><button type="button" data-l="en">Ver em EN</button></div>
+        <div class="bl-prev" id="blPrev" hidden></div>
+        <div class="bl-botoes"><button type="button" id="blCancelar">Cancelar</button><button type="button" id="blRascunho">Guardar rascunho</button><button type="button" class="pub" id="blPublicar">Publicar</button></div>
+      </div>
+    </div>
+
     <div class="painel-aba" id="painelVisitas" style="display:none;">
       <p class="intro-aba">Visitas ao <b>site de pedidos</b>, contadas sem cookies e sem dados pessoais (só totais por dia). O país é estimado pelo fuso horário do aparelho. Só conta a partir da versão v9.18 do site.</p>
       <div class="vis-per" id="visPer"><button type="button" data-p="1">Hoje</button><button type="button" data-p="7" class="ativo">7 dias</button><button type="button" data-p="30">30 dias</button></div>
@@ -595,7 +633,7 @@
   const painelPartidas = criarPainelSimples('p', 'galeriaPartidas', 'btnGuardarPartidas');
 
   // ---------- Abas ----------
-  const LINKS_POR_ABA = { geral:'fotos.html', chegadas:'fotos.html?tipo=chegada', partidas:'fotos.html?tipo=partida', destinos:'pedido.html', tours:'pedido.html', capa:'pedido.html', conforto:'pedido.html', textos:'pedido.html' };
+  const LINKS_POR_ABA = { geral:'fotos.html', chegadas:'fotos.html?tipo=chegada', partidas:'fotos.html?tipo=partida', destinos:'pedido.html', tours:'pedido.html', capa:'pedido.html', conforto:'pedido.html', textos:'pedido.html', blog:'blog' };
   document.querySelectorAll('.aba-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       document.querySelectorAll('.aba-btn').forEach(b=> b.classList.remove('ativa'));
@@ -610,6 +648,8 @@
       document.getElementById('painelConforto').style.display = aba==='conforto' ? 'block' : 'none';
       document.getElementById('painelTextos').style.display = aba==='textos' ? 'block' : 'none';
       document.getElementById('painelVisitas').style.display = aba==='visitas' ? 'block' : 'none';
+      document.getElementById('painelBlog').style.display = aba==='blog' ? 'block' : 'none';
+      if(aba === 'blog' && typeof window.carregarBlog === 'function') window.carregarBlog();
       if(aba === 'visitas' && typeof window.carregarVisitas === 'function') window.carregarVisitas();
       atualizarLinkVer();
       document.getElementById('mensagemOk').style.display = 'none';
@@ -1317,6 +1357,14 @@
     const ap = visLista('Aparelho e idioma', [['📱 Telemóvel', T.d_m || 0], ['💻 Computador', T.d_c || 0]].filter(x => x[1]), '#2a6f77');
     const id2 = visLista('', [['🇵🇹 Português', T.l_pt || 0], ['🇬🇧 English', T.l_en || 0]].filter(x => x[1]), '#a8823f');
     Array.from(id2.children).slice(1).forEach(x => ap.appendChild(x)); corpo.appendChild(ap);
+    // v9.42.0 — Blog
+    const bl = visEl('div', 'vis-card'); bl.appendChild(visEl('h3', '', '📝 Blog (Dicas de viagem)'));
+    [['Abriram a lista de dicas', T.blv || 0, '#0d1b2a', 0], ['Leram um artigo', T.bl || 0, '#2a6f77', 14], ['Pediram cotação a partir do blog', T.bc || 0, '#c1552c', 28], ['WhatsApp a partir do blog', T.bw || 0, '#25a35a', 28]].forEach(([r, val, cor, m])=>{
+      const d = visEl('div', 'vis-fu'); d.style.background = cor; d.style.marginLeft = m + 'px'; d.appendChild(visEl('span', '', r)); d.appendChild(visEl('b', '', String(val))); bl.appendChild(d);
+    });
+    corpo.appendChild(bl);
+    const nomesBlog = {}; (window.blogItens || []).forEach(x => { nomesBlog[x.id] = x.titulo; });
+    corpo.appendChild(visLista('Artigos mais lidos', Object.keys(T).filter(k => /^ba_/.test(k)).map(k => [nomesBlog[k.slice(3)] || 'Artigo apagado', T[k]]).sort((a, b) => b[1] - a[1]), '#2a6f77'));
   }
   window.carregarVisitas = async ()=>{
     if(!auth.currentUser) return;
@@ -1325,12 +1373,137 @@
       const res = await getDocs(query(collection(db, 'trajeto_estatisticas'), where('uid', '==', auth.currentUser.uid)));
       const m = {}; res.forEach(d => { const x = d.data(); if(x && x.dia) m[x.dia] = x; }); visDocs = m;
     }catch(e){ visDocs = {}; }
+    try{ if(!window.blogItens && typeof window.carregarBlog === 'function') await window.carregarBlog(); }catch(e){}
     desenharVisitas();
   };
   document.querySelectorAll('#visPer button').forEach(b => b.addEventListener('click', ()=>{
     document.querySelectorAll('#visPer button').forEach(x => x.classList.toggle('ativo', x === b)); visPeriodo = parseInt(b.dataset.p, 10); desenharVisitas();
   }));
   document.getElementById('visAtualizar').addEventListener('click', ()=> window.carregarVisitas());
+
+  // =====================================================================
+  //  v9.42.0: Blog (Dicas de viagem) — índice em trajeto_publico/{uid}-blog, artigo em {uid}-blog-{id}
+  // =====================================================================
+  const TB = window.TrajetoBlog; if(TB) TB.injetarCSS();
+  let blItens = null, blEd = null;   // blEd = { id, capa, thumb, novo }
+  const $b = id => document.getElementById(id);
+  function blHoje(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function blMsg(txt, erro){ const ok = $b('mensagemOk'), av = $b('avisoTamanho'); ok.style.display = 'none'; av.style.display = 'none'; const el = erro ? av : ok; el.textContent = txt; el.style.display = 'block'; }
+  function blComprimir(file, maxLado, limite){
+    return new Promise((res, rej)=>{
+      const fr = new FileReader();
+      fr.onload = e => { const img = new Image(); img.onload = ()=>{
+        const esc = Math.min(1, maxLado / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * esc); c.height = Math.round(img.height * esc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        let q = 0.8, u = c.toDataURL('image/jpeg', q); while(u.length > limite && q > 0.3){ q -= 0.08; u = c.toDataURL('image/jpeg', q); } res(u);
+      }; img.onerror = ()=> rej(new Error('imagem')); img.src = e.target.result; };
+      fr.onerror = ()=> rej(new Error('ficheiro')); fr.readAsDataURL(file);
+    });
+  }
+  function blDesenharLista(){
+    const el = $b('blLista'); el.innerHTML = '';
+    if(blItens === null){ el.appendChild(visEl('p', 'vis-vazio', 'A carregar…')); return; }
+    if(!blItens.length){ el.appendChild(visEl('p', 'vis-vazio', 'Ainda não há artigos. Toca em "+ Novo artigo" e cola o primeiro.')); return; }
+    blItens.slice().sort((a, b) => (b.data || '').localeCompare(a.data || '')).forEach(x => {
+      const it = visEl('div', 'bl-item'), im = visEl('div', 'im'); if(x.thumb) im.style.backgroundImage = `url('${x.thumb}')`;
+      const tx = visEl('div', 'tx'); tx.appendChild(visEl('b', '', x.titulo));
+      const sm = visEl('small'); const est = visEl('span', 'bl-est ' + (x.publicado ? 'pub' : 'ras'), x.publicado ? 'Publicado' : 'Rascunho'); sm.appendChild(est);
+      sm.appendChild(document.createTextNode((x.data ? x.data.split('-').reverse().join('/') : '') + ((TB && TB.CATS[x.categoria]) ? ' · ' + TB.CATS[x.categoria][0] : '') + (x.titulo_en ? ' · PT+EN' : ' · só PT')));
+      tx.appendChild(sm);
+      const ac = visEl('div', 'bl-acoes');
+      const bE = visEl('button', '', '✏️ Editar'); bE.type = 'button'; bE.onclick = ()=> blAbrir(x.id);
+      ac.appendChild(bE);
+      if(x.publicado){ const a = document.createElement('a'); a.href = 'blog?a=' + encodeURIComponent(x.slug) + '&m=' + encodeURIComponent(auth.currentUser.uid); a.target = '_blank'; a.rel = 'noopener'; const bV = visEl('button', '', '👁 Ver'); bV.type = 'button'; a.appendChild(bV); ac.appendChild(a); }
+      const bA = visEl('button', '', '🗑 Apagar'); bA.type = 'button'; bA.onclick = ()=> blApagar(x.id, bA);
+      ac.appendChild(bA);
+      it.appendChild(im); it.appendChild(tx); it.appendChild(ac); el.appendChild(it);
+    });
+  }
+  window.carregarBlog = async ()=>{
+    if(!auth.currentUser || !TB) return;
+    if(blItens !== null){ blDesenharLista(); return; }
+    blDesenharLista();
+    try{ const s = await getDoc(doc(db, 'trajeto_publico', auth.currentUser.uid + '-blog')); blItens = s.exists() && Array.isArray(s.data().itens) ? s.data().itens : []; }
+    catch(e){ blItens = []; blMsg('Não foi possível ler o blog agora. Confirma a ligação à internet.', true); }
+    window.blogItens = blItens; blDesenharLista();
+  };
+  function blFeedback(){
+    const fb = $b('blFb'), txt = $b('blTexto').value.trim();
+    if(!txt){ fb.hidden = true; $b('blPrev').hidden = true; return null; }
+    const r = TB.parseBloco(txt); fb.hidden = false;
+    if(r.erros.length){ fb.className = 'bl-fb erro'; fb.innerHTML = '⚠️ ' + r.erros.map(TB.esc).join('<br>⚠️ '); $b('blPrev').hidden = true; return null; }
+    const a = r.artigo, c = TB.contar(a.pt);
+    fb.className = 'bl-fb ok';
+    fb.innerHTML = `✓ <b>${TB.esc(a.titulo)}</b><br>✓ ${TB.esc(TB.CATS[a.categoria][0])} · ${a.leitura} min · ${c.secoes} secções · ${c.cartoes} opções${c.tabelas ? ' · tabela' : ''}${c.fontes ? ' · fontes' : ''}<br>${a.en ? '✓ Inglês incluído' : '⚠️ Sem inglês (o site mostra em português a quem escolher EN)'}${a.precos_em ? '<br>✓ Aviso de preços: ' + TB.esc(a.precos_em) : ''}`;
+    blPreview(a); return a;
+  }
+  let blLangPrev = 'pt';
+  function blPreview(a){
+    const pv = $b('blPrev'); pv.hidden = false;
+    pv.innerHTML = TB.renderArtigo(Object.assign({}, a, { data: $b('blData').value || blHoje() }), blLangPrev, { capa: blEd && blEd.capa, cotacaoHref: '#', waHref: '#' });
+    pv.querySelectorAll('a').forEach(x => x.addEventListener('click', e => e.preventDefault()));
+  }
+  document.querySelectorAll('#blLang button').forEach(b => b.addEventListener('click', ()=>{ blLangPrev = b.dataset.l; document.querySelectorAll('#blLang button').forEach(x => x.classList.toggle('ativo', x === b)); blFeedback(); }));
+  $b('blTexto').addEventListener('input', ()=>{ clearTimeout(window._blT); window._blT = setTimeout(blFeedback, 250); });
+  $b('blData').addEventListener('change', blFeedback);
+  $b('blCapaBtn').onclick = ()=> $b('blCapaFile').click();
+  $b('blCapaFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    try{ blEd.capa = await blComprimir(f, 1280, 300000); blEd.thumb = await blComprimir(f, 320, 16000); $b('blCapaIm').style.backgroundImage = `url('${blEd.thumb}')`; blFeedback(); }
+    catch(err){ blMsg('Não foi possível ler essa foto. Tenta outra.', true); }
+    e.target.value = '';
+  });
+  function blFechar(){ blEd = null; $b('blEditor').hidden = true; $b('blNovo').hidden = false; }
+  $b('blNovo').onclick = ()=>{
+    blEd = { id: 'b' + Date.now().toString(36), capa: '', thumb: '', novo: true };
+    $b('blEdTit').textContent = 'Novo artigo'; $b('blTexto').value = ''; $b('blData').value = blHoje(); $b('blCapaIm').style.backgroundImage = '';
+    $b('blFb').hidden = true; $b('blPrev').hidden = true; $b('blEditor').hidden = false; $b('blNovo').hidden = true; $b('blTexto').focus();
+  };
+  $b('blCancelar').onclick = blFechar;
+  async function blAbrir(id){
+    const x = (blItens || []).find(i => i.id === id); if(!x) return;
+    try{
+      const s = await getDoc(doc(db, 'trajeto_publico', auth.currentUser.uid + '-blog-' + id)); const d = s.exists() ? s.data() : {};
+      blEd = { id, capa: d.capa || '', thumb: x.thumb || '', novo: false };
+      $b('blEdTit').textContent = 'Editar artigo'; $b('blTexto').value = d.bloco || ''; $b('blData').value = x.data || blHoje();
+      $b('blCapaIm').style.backgroundImage = x.thumb ? `url('${x.thumb}')` : '';
+      $b('blEditor').hidden = false; $b('blNovo').hidden = true; blFeedback(); $b('blEditor').scrollIntoView({ behavior:'smooth', block:'start' });
+    }catch(e){ blMsg('Não foi possível abrir o artigo agora.', true); }
+  }
+  async function blGuardar(publicar){
+    const a = blFeedback();
+    if(!a){ blMsg('O artigo tem erros (vê a caixa vermelha) ou está vazio.', true); return; }
+    if(publicar && !blEd.capa && !confirm('Publicar sem foto de capa?')) return;
+    const uid = auth.currentUser.uid, data = $b('blData').value || blHoje();
+    let slug = a.slug; const usados = (blItens || []).filter(i => i.id !== blEd.id).map(i => i.slug);
+    for(let n = 2; usados.includes(slug); n++) slug = a.slug + '-' + n;
+    const artigo = Object.assign({}, a, { slug });
+    const item = { id: blEd.id, slug, titulo: a.titulo, titulo_en: a.titulo_en, resumo: a.resumo, resumo_en: a.resumo_en, categoria: a.categoria, leitura: a.leitura, data, publicado: !!publicar, thumb: blEd.thumb || '' };
+    const nova = (blItens || []).filter(i => i.id !== blEd.id).concat([item]);
+    const bts = [$b('blRascunho'), $b('blPublicar')]; bts.forEach(b => b.disabled = true);
+    try{
+      await setDoc(doc(db, 'trajeto_publico', uid + '-blog-' + blEd.id), { uid, artigo, bloco: $b('blTexto').value, capa: blEd.capa || '', atualizadoEm: Date.now() });
+      await setDoc(doc(db, 'trajeto_publico', uid + '-blog'), { uid, itens: nova, atualizadoEm: Date.now() });
+      blItens = nova; window.blogItens = blItens; blFechar(); blDesenharLista();
+      blMsg(publicar ? '✅ Publicado! Já aparece em trajetotransfer.pt/blog.' : '✅ Rascunho guardado. Não aparece no site até publicares.');
+    }catch(err){
+      blMsg(String(err && err.code || '').includes('permission') ? 'O Firebase recusou a gravação (regras de segurança). Avisa o Claude.' : (String(err && err.message || '').includes('exceeds') ? 'O blog ficou grande demais. Usa uma foto mais pequena.' : 'Não foi possível guardar agora. Confirma a ligação à internet e tenta de novo.'), true);
+    }
+    bts.forEach(b => b.disabled = false);
+  }
+  $b('blRascunho').onclick = ()=> blGuardar(false);
+  $b('blPublicar').onclick = ()=> blGuardar(true);
+  async function blApagar(id, btn){
+    const x = (blItens || []).find(i => i.id === id); if(!x) return;
+    if(!confirm('Apagar o artigo "' + x.titulo + '"? Sai do site e não dá para desfazer.')) return;
+    btn.disabled = true;
+    try{
+      const nova = blItens.filter(i => i.id !== id);
+      await setDoc(doc(db, 'trajeto_publico', auth.currentUser.uid + '-blog'), { uid: auth.currentUser.uid, itens: nova, atualizadoEm: Date.now() });
+      try{ await deleteDoc(doc(db, 'trajeto_publico', auth.currentUser.uid + '-blog-' + id)); }catch(e){}
+      blItens = nova; window.blogItens = blItens; blDesenharLista(); blMsg('🗑 Artigo apagado.');
+    }catch(e){ btn.disabled = false; blMsg('Não foi possível apagar agora.', true); }
+  }
   const visEu = document.getElementById('visNaoContar');
   try{ visEu.checked = localStorage.getItem('trajeto_nao_contar') === '1'; }catch(e){}
   visEu.addEventListener('change', ()=>{ try{ if(visEu.checked) localStorage.setItem('trajeto_nao_contar', '1'); else localStorage.removeItem('trajeto_nao_contar'); }catch(e){} });

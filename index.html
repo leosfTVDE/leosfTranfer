@@ -538,6 +538,16 @@ main{ position:relative; z-index:3; margin-top:-60px !important; padding:0 20px 
 .sec-t h2[data-i18n="como_titulo"]::before{ content:'Simples e rápido'; }
 #destinosTitulo::before{ content:'Destinos'; }
 #toursIdeiasTitulo::before{ content:'Tours privados'; }
+#dicasTitulo::before{ content:'Dicas de viagem'; }
+/* v9.42.0 · Dicas de viagem (blog) */
+.dicas-lista{ display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:2px 2px 8px; margin:0 -20px; padding-left:20px; padding-right:20px; scrollbar-width:none; }
+.dicas-lista::-webkit-scrollbar{ display:none; }
+.dica{ flex:0 0 78%; max-width:330px; scroll-snap-align:start; background:#fff; border:1px solid var(--borda); border-radius:22px; overflow:hidden; text-decoration:none; color:inherit; box-shadow:var(--sombra); }
+.dica .im{ height:150px; background:linear-gradient(135deg,#C9A774,#1B2646) center/cover; position:relative; }
+.dica .im span{ position:absolute; left:12px; top:12px; background:var(--ouro,#C9A774); color:#1B2646; font-size:10.5px; font-weight:700; letter-spacing:.05em; border-radius:20px; padding:4px 9px; }
+.dica .tx{ padding:14px 16px 16px; } .dica b{ display:block; font-family:var(--serif); font-weight:500; font-size:19px; line-height:1.22; color:var(--navy,#1B2646); }
+.dica p{ margin:7px 0 0; font-size:14px; line-height:1.45; color:var(--sub); } .dica small{ display:block; margin-top:9px; font-size:12.5px; color:var(--sub); }
+.dicas-todas{ display:block; text-align:center; margin-top:12px; font-weight:700; font-size:14.5px; color:var(--azulejo,#8a6a2f); text-decoration:none; }
 #motoristaTitulo::before{ content:'Quem o leva'; }
 #servicosTitulo::before{ content:'O que fazemos'; }
 #avaliacoesTitulo::before, .testemunhos-titulo::before{ content:'Avaliações'; }
@@ -545,6 +555,7 @@ main{ position:relative; z-index:3; margin-top:-60px !important; padding:0 20px 
 html:lang(en) .sec-t h2[data-i18n="como_titulo"]::before{ content:'Simple & quick'; }
 html:lang(en) #destinosTitulo::before{ content:'Destinations'; }
 html:lang(en) #toursIdeiasTitulo::before{ content:'Private tours'; }
+html:lang(en) #dicasTitulo::before{ content:'Travel tips'; }
 html:lang(en) #motoristaTitulo::before{ content:'Your driver'; }
 html:lang(en) #servicosTitulo::before{ content:'What we do'; }
 html:lang(en) #avaliacoesTitulo::before, html:lang(en) .testemunhos-titulo::before{ content:'Reviews'; }
@@ -966,6 +977,12 @@ main{ margin-top:-70px !important; }
     </div>
   </div>
 
+  <section id="dicasSecao" aria-labelledby="dicasTitulo" hidden>
+    <div class="sec-t"><div><h2 id="dicasTitulo" data-i18n="dicas_titulo">Antes de viajar</h2><p data-i18n="dicas_sub">Dicas de um motorista local, com preços e links oficiais.</p></div></div>
+    <div class="dicas-lista" id="dicasLista"></div>
+    <a class="dicas-todas" id="dicasTodas" href="/blog" data-i18n="dicas_todas">Ver todas as dicas →</a>
+  </section>
+
   <section id="avaliacoesSecao" aria-labelledby="avaliacoesTitulo" hidden>
     <div class="sec-t"><div><h2 id="avaliacoesTitulo" data-i18n="testemunhos_titulo">O que dizem os nossos clientes</h2></div><a href="#" id="btnVerTodasAval" data-i18n="aval_ver_todas" hidden>Ver todas</a></div>
     <div class="media"><div class="num" id="avalMedia">0</div><div><div class="estrelas" id="avalMediaEstrelas"></div><small id="avalTotal"></small></div></div>
@@ -1016,7 +1033,7 @@ main{ margin-top:-70px !important; }
     <p><a href="/app/">Entrar na app</a> · <a href="privacidade.html#agenda-google">Agenda Google e privacidade</a></p>
   </div>
   <p class="copy">Trajeto Transfer · Lisboa</p>
-  <p class="versao">v9.38.0</p>
+  <p class="versao">v9.42.0</p>
 </footer>
 
 <div class="tdet" id="tourDet" hidden role="dialog" aria-modal="true" aria-labelledby="tdetNome">
@@ -1124,6 +1141,7 @@ main{ margin-top:-70px !important; }
       ler_mais: 'Ler mais',
       ler_menos: 'Ler menos',
       aval_ver_todas: 'Ver todas',
+      dicas_titulo: 'Antes de viajar', dicas_sub: 'Dicas de um motorista local, com preços e links oficiais.', dicas_todas: 'Ver todas as dicas →', dicas_min: 'min de leitura',
       aval_ver_menos: 'Ver menos',
       aval_verif: 'Só clientes que fizeram um serviço podem avaliar.',
       aval_uma: '1 avaliação',
@@ -1278,6 +1296,7 @@ main{ margin-top:-70px !important; }
       ler_mais: 'Read more',
       ler_menos: 'Read less',
       aval_ver_todas: 'See all',
+      dicas_titulo: 'Before you travel', dicas_sub: 'Tips from a local driver, with prices and official links.', dicas_todas: 'See all tips →', dicas_min: 'min read',
       aval_ver_menos: 'See less',
       aval_verif: 'Only customers who completed a trip can leave a review.',
       aval_uma: '1 review',
@@ -1398,6 +1417,7 @@ main{ margin-top:-70px !important; }
   let idiomaAtual = (navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
   const guardado = localStorage.getItem('pedido_idioma');
   if(guardado === 'pt' || guardado === 'en') idiomaAtual = guardado;
+  try{ const lq = new URLSearchParams(location.search).get('lang'); if(lq === 'pt' || lq === 'en') idiomaAtual = lq; }catch(e){}
 
   function renderPromocao(lang){
     const banner = document.getElementById('promoBanner');
@@ -1462,6 +1482,7 @@ main{ margin-top:-70px !important; }
     renderPromocao(lang);
     renderTestemunhos(lang);
     renderInfoHora();
+    if(typeof window.renderDicas === 'function') window.renderDicas();
   }
 
   document.getElementById('langSwitch').querySelectorAll('button').forEach(btn=>{
@@ -2339,6 +2360,31 @@ main{ margin-top:-70px !important; }
     }catch(e){ /* sem avaliações visíveis */ }
   })();
 
+  // v9.42.0 — Dicas de viagem (blog): só leitura, à parte; se falhar a secção fica escondida
+  (async ()=>{
+    let itens = [];
+    try{
+      const uid = await resolucaoMotorista; if(!uid) return;
+      const sb = await getDoc(doc(db, 'trajeto_publico', uid + '-blog'));
+      itens = sb.exists() && Array.isArray(sb.data().itens) ? sb.data().itens.filter(x => x && x.publicado && x.slug) : [];
+    }catch(e){ return; }
+    if(!itens.length) return;
+    itens.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
+    const CATS = { aeroporto:['Aeroporto','Airport'], lisboa:['Lisboa','Lisbon'], daytrips:['Day trips','Day trips'], fe:['Fé','Faith'], cruzeiros:['Cruzeiros','Cruises'] };
+    const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const mq = paramMotorista ? '&m=' + encodeURIComponent(paramMotorista) : '';
+    window.renderDicas = ()=>{
+      const en = idiomaAtual === 'en', t = TEXTOS[en ? 'en' : 'pt'];
+      document.getElementById('dicasLista').innerHTML = itens.slice(0, 6).map(x => {
+        const cat = CATS[x.categoria] ? CATS[x.categoria][en ? 1 : 0] : '';
+        return `<a class="dica" href="/blog?a=${encodeURIComponent(x.slug)}${mq}"><div class="im"${x.thumb && /^data:image\//.test(x.thumb) ? ` style="background-image:url('${x.thumb}')"` : ''}>${cat ? `<span>${esc(cat.toUpperCase())}</span>` : ''}</div><div class="tx"><b>${esc(en && x.titulo_en ? x.titulo_en : x.titulo)}</b><p>${esc(en && x.resumo_en ? x.resumo_en : x.resumo)}</p><small>${parseInt(x.leitura, 10) || 3} ${t.dicas_min}</small></div></a>`;
+      }).join('');
+      document.getElementById('dicasTodas').href = '/blog' + (paramMotorista ? '?m=' + encodeURIComponent(paramMotorista) : '');
+    };
+    window.renderDicas();
+    document.getElementById('dicasSecao').hidden = false;
+  })();
+
   let formNoTopo = false;
   function abrirFormularioCotacao(opcoes){
     if(window.estatSomar) window.estatSomar(['f'], null, 'form');
@@ -2365,6 +2411,8 @@ main{ margin-top:-70px !important; }
   window.abrirFormularioCotacao = abrirFormularioCotacao;
   document.getElementById('btnCancelarForm').addEventListener('click', fecharFormularioCotacao);
   document.getElementById('btnAbrirForm').addEventListener('click', abrirFormularioCotacao);
+  // v9.42.0 — vindo do blog ("Pedir cotação"): abre logo o formulário
+  try{ if(new URLSearchParams(location.search).get('cotacao') === '1') setTimeout(()=> abrirFormularioCotacao({ topo:true }), 350); }catch(e){}
   document.querySelectorAll('#atalhosServicos .atalho').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       abrirFormularioCotacao({ topo: true });
