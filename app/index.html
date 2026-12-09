@@ -2388,7 +2388,7 @@ header{background:#1B2646 !important;}
     </div>
   </div>
 </div>
-<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.43.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
+<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.44.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
 
 </main>
 
@@ -9578,6 +9578,23 @@ if ('serviceWorker' in navigator) {
     }
   }
   // ---- classificar o que a agenda devolveu ----
+  // v9.44: passageiros e malas lidos do texto (ex.: "CARRO / 2 pessoas + 2 malas de mão")
+  function agPaxMalas(txt){
+    // espaços normais juntos, mas as quebras de linha ficam (para "Pax: 4" e "Luggage: 3" não se misturarem)
+    const t = String(txt || '').replace(/[ \t ]+/g, ' '), out = { pax: '', malas: '' };
+    const NUM = '(\\d{1,2}|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|one|two|three|four|five|six|seven|eight)';
+    const pax = [];
+    let m, re = new RegExp('(?:^|[^\\wÀ-ÿ])' + NUM + ' ?(adultos?|crian[cç]as?|beb[eé]s?|pessoas?|passageiros?|pax|adults?|kids?|child(?:ren)?|infants?|people|persons?|passengers?|guests?)(?![\\wÀ-ÿ])', 'gi');
+    while((m = re.exec(t))) pax.push(m[1] + ' ' + m[2]);
+    if(!pax.length && (m = t.match(/\b(?:pax|passageiros|passengers|pessoas|people) ?[:=]? ?(\d{1,2})\b/i))) pax.push(m[1] + ' pessoas');
+    out.pax = pax.slice(0, 3).join(' + ').toLowerCase();
+    const malas = [];
+    re = new RegExp('(?:^|[^\\wÀ-ÿ])' + NUM + ' ?((?:large|big|small|medium|carry-on|hand|checked) )?(malas?|bagagens?|bags?|luggages?|suitcases?|trolleys?|mochilas?|backpacks?|volumes?)( (?:de )?(?:m[aã]o|por[aã]o|cabine|grandes?|pequenas?|m[eé]dias?))?(?![\\wÀ-ÿ])', 'gi');
+    while((m = re.exec(t))) malas.push((m[1] + ' ' + (m[2] || '') + m[3] + (m[4] || '')).trim());
+    if(!malas.length && (m = t.match(/\b(?:malas|bagagem|bagagens|luggage|bags) ?[:=]? ?(\d{1,2})\b/i))) malas.push(m[1] + ' malas');
+    out.malas = malas.slice(0, 3).join(' + ').toLowerCase();
+    return out;
+  }
   function agJaImportados(){ const m = {}; lerAgendamentos().forEach(a => { if(a && a.gcal && a.gcal.id) m[a.gcal.id] = a; }); return m; }
   function agSemIa(e){
     try{
@@ -9598,6 +9615,9 @@ if ('serviceWorker' in navigator) {
       if(!ia || !ia.servico){ out.pessoais.push(e); return; }
       const s = { e, cliente: ia.cliente || '', telefone: ia.telefone || '', voo: ia.voo || '', partida: ia.partida || '', chegada: ia.chegada || '',
         fornecedor: ia.fornecedor || e.organizador || '', valor: ia.valor, pax: ia.pax, notas: ia.notas || '', semIa: !!ia.semIa };
+      const pm = agPaxMalas([e.titulo, e.local, e.descricao, ia.notas].filter(Boolean).join('\n'));
+      s.paxTxt = pm.pax || (ia.pax ? ia.pax + (ia.pax == 1 ? ' pessoa' : ' pessoas') : '');
+      s.malasTxt = pm.malas || (ia.malas ? ia.malas + (ia.malas == 1 ? ' mala' : ' malas') : '');
       s.falta = [!e.data && 'data', !e.hora && 'hora', !s.partida && 'recolha', !s.chegada && 'destino'].filter(Boolean);
       s.marcado = !!(e.data && e.hora && (s.partida || s.chegada));
       out.servicos.push(s);
@@ -9628,13 +9648,14 @@ if ('serviceWorker' in navigator) {
     const lista = lerAgendamentos();
     marc.forEach((s, k) => {
       const e = s.e;
-      const obs = [s.notas, s.pax ? 'Passageiros: ' + s.pax : '', e.titulo ? 'Da agenda: ' + e.titulo : ''].filter(Boolean).join('\n');
+      const obs = [s.notas, (s.pax && !s.paxTxt) ? 'Passageiros: ' + s.pax : '', e.titulo ? 'Da agenda: ' + e.titulo : ''].filter(Boolean).join('\n');
       lista.push({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + k, criadoEm: Date.now(),
         partida: s.partida, chegada: s.chegada, paragens: [], data: e.data, hora: e.hora,
         cliente: s.cliente || s.fornecedor || e.titulo || 'Cliente', telefone: s.telefone, nomePlaca: '', voo: s.voo,
         fornecedor: s.fornecedor, observacoes: obs, valor: (s.valor != null && s.valor > 0) ? String(s.valor) : '',
-        realizado: false, apresentacao: '', mostrarGaleria: false, origem: 'agenda', gcal: { id: e.id, upd: e.upd || '' }
+        realizado: false, apresentacao: '', mostrarGaleria: false, origem: 'agenda', gcal: { id: e.id, upd: e.upd || '' },
+        ...(s.paxTxt ? { pax: s.paxTxt.slice(0, 40) } : {}), ...(s.malasTxt ? { malas: s.malasTxt.slice(0, 40) } : {})
       });
     });
     gravarAgendamentos(lista);
@@ -9679,7 +9700,7 @@ if ('serviceWorker' in navigator) {
       if(c.servicos.length){
         h += '<div class="agd-lista">' + c.servicos.map((s, k) => `<label class="agd-it"><input type="checkbox" data-agi="${k}" ${s.marcado ? 'checked' : ''}>
           <span class="agd-q">${escHtml(dataPt(s.e.data).slice(0, 5))}<br>${escHtml(s.e.hora || '—')}</span>
-          <span class="agd-d"><b>${escHtml(s.cliente || s.e.titulo || 'Cliente')}</b>${escHtml(s.partida || '?')} → ${escHtml(s.chegada || '?')}${s.voo ? ' · voo ' + escHtml(s.voo) : ''}${s.valor ? ' · €' + escHtml(String(s.valor)) : ''}${s.fornecedor ? ` <span class="agd-tag">${escHtml(s.fornecedor)}</span>` : ''}${agVarios(i) && s.e.calNome ? ` <span class="agd-tag agd-tag-cal">📅 ${escHtml(s.e.calNome)}</span>` : ''}
+          <span class="agd-d"><b>${escHtml(s.cliente || s.e.titulo || 'Cliente')}</b>${escHtml(s.partida || '?')} → ${escHtml(s.chegada || '?')}${s.voo ? ' · voo ' + escHtml(s.voo) : ''}${s.paxTxt ? ' · 👥 ' + escHtml(s.paxTxt) : ''}${s.malasTxt ? ' · 🧳 ' + escHtml(s.malasTxt) : ''}${s.valor ? ' · €' + escHtml(String(s.valor)) : ''}${s.fornecedor ? ` <span class="agd-tag">${escHtml(s.fornecedor)}</span>` : ''}${agVarios(i) && s.e.calNome ? ` <span class="agd-tag agd-tag-cal">📅 ${escHtml(s.e.calNome)}</span>` : ''}
           ${s.falta.length ? `<br><span class="agd-falta">Falta: ${s.falta.join(', ')} · completas depois no agendamento</span>` : ''}
           <br><button type="button" class="agd-ign" data-ign="${escHtml(s.e.id)}">Não é serviço · ignorar</button></span></label>`).join('') + '</div>';
         h += `<button type="button" class="agd-btn-ouro" id="agdImportar">Importar os marcados</button>`;
@@ -9800,7 +9821,7 @@ if ('serviceWorker' in navigator) {
     if(i.ultima && Date.now() - i.ultima < 20 * 60 * 1000) { agRenderFaixa(); return; }
     agLer(true);
   }
-  window.TrajetoAgenda = { abrir: agAbrir, ler: agLer, classificar: agClassificar, _info: agInfo, _gravar: agGravarInfo, _faixa: agRenderFaixa, _resumo: agResumoCfg };
+  window.TrajetoAgenda = { abrir: agAbrir, ler: agLer, classificar: agClassificar, _info: agInfo, _gravar: agGravarInfo, _faixa: agRenderFaixa, _resumo: agResumoCfg, _paxMalas: agPaxMalas };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', agArranque); else agArranque();
 })();
 </script>
