@@ -1,7 +1,7 @@
-// Trajeto · service worker v9.44.0
+// Trajeto · service worker v9.45.0
 // Abre logo a partir da cópia guardada no telemóvel e procura a versão nova por trás.
 // Os pedidos à nuvem (conta, dados, agenda, pagamentos) vão SEMPRE à internet e nunca são guardados.
-const CACHE_NAME = 'trajeto-app-v9440';
+const CACHE_NAME = 'trajeto-app-v9450';
 const RUNTIME = 'trajeto-runtime-v1';
 const ASSETS = [
   './',
