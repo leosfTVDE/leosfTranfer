@@ -2388,7 +2388,7 @@ header{background:#1B2646 !important;}
     </div>
   </div>
 </div>
-<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.44.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
+<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.45.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
 
 </main>
 
@@ -8055,7 +8055,8 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     if(!window.TrajetoCloud || !window.TrajetoCloud.utilizadorAtual) return { estado: 'nao' };   // sem sessão: nada no topo
     if(!f || f.ligado === false || !f.ultimaLeitura) return { estado: 'nao' };
     const agora = Date.now(), dias = Math.floor((agora - f.ultimaLeitura) / 86400000);
-    return { estado: dias >= 3 ? 'av' : 'ok', dias, ts: f.ultimaLeitura, servicosMes: (f.mes === hojeISO().slice(0, 7)) ? (parseInt(f.servicosMes, 10) || 0) : 0 };
+    // v9.45: avisa a partir de 24 h sem leitura (antes eram 3 dias)
+    return { estado: dias >= 1 ? 'av' : 'ok', dias, ts: f.ultimaLeitura, servicosMes: (f.mes === hojeISO().slice(0, 7)) ? (parseInt(f.servicosMes, 10) || 0) : 0 };
   }
   function textoQuandoFD(ts){
     const d = new Date(ts), hoje = hojeISO(), iso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`, hhmm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -8069,8 +8070,8 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     if(pill){
       pill.hidden = i.estado === 'nao';
       pill.classList.toggle('fd-ok', i.estado === 'ok'); pill.classList.toggle('fd-av', i.estado === 'av');
-      txt.textContent = i.estado === 'av' ? `Finance Drive · ${i.dias} dias` : 'Finance Drive';
-      pill.setAttribute('aria-label', i.estado === 'ok' ? 'Ligado ao Finance Drive' : i.estado === 'av' ? `Finance Drive sem leitura há ${i.dias} dias` : '');
+      txt.textContent = i.estado === 'av' ? `Finance Drive · ${i.dias === 1 ? '1 dia' : i.dias + ' dias'}` : 'Finance Drive';
+      pill.setAttribute('aria-label', i.estado === 'ok' ? 'Ligado ao Finance Drive' : i.estado === 'av' ? `Finance Drive sem leitura há ${i.dias === 1 ? '1 dia' : i.dias + ' dias'}` : '');
     }
     const el = document.getElementById('estadoFD'); if(!el) return;
     if(!window.TrajetoCloud || !window.TrajetoCloud.utilizadorAtual){
@@ -8080,7 +8081,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     if(i.estado === 'nao'){
       el.innerHTML = '<div class="fd-card nao"><div class="fd-ic">🔗</div><div><b>Não ligado</b><span>Para os serviços recebidos entrarem sozinhos no Finance Drive, liga-o em: Finance Drive → Configurações → Ligação ao Trajeto Transfer.</span></div></div>';
     } else if(i.estado === 'av'){
-      el.innerHTML = `<div class="fd-card av"><div class="fd-ic">!</div><div><b>Sem leitura há ${i.dias} dias</b><span>Abre o Finance Drive para ele buscar os serviços recebidos.<br>Última leitura: ${textoQuandoFD(i.ts)}</span></div></div>`;
+      el.innerHTML = `<div class="fd-card av"><div class="fd-ic">!</div><div><b>O Finance Drive não lê há ${i.dias === 1 ? '1 dia' : i.dias + ' dias'}</b><span>Abre o Finance Drive para ele buscar os serviços recebidos. Se lá aparecer o aviso «Trajeto desligado», entra outra vez no Trajeto.<br>Última leitura: ${textoQuandoFD(i.ts)}</span></div></div>`;
     } else {
       el.innerHTML = `<div class="fd-card ok"><div class="fd-ic">✓</div><div><b>Ligado ao Finance Drive</b><span>Última leitura: ${textoQuandoFD(i.ts)}<br>${i.servicosMes === 1 ? '1 serviço levado este mês' : `${i.servicosMes} serviços levados este mês`}</span></div></div>`;
     }
