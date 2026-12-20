@@ -1587,6 +1587,13 @@
   @media (min-width: 760px) and (min-height: 560px){
     #modalAgendarCliente .modal-card.pc-arrastar{ outline:3px dashed var(--azulejo); outline-offset:6px; }
   }
+/* v9.46.0: filtro dos concluídos por tipo */
+#filtroTipoAg{margin:-4px 0 12px}
+.ft-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ft-chip{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:1.5px solid var(--linha);background:#fff;color:var(--azul-noite);border-radius:14px;padding:8px 4px 7px;font:600 13px 'Helvetica Neue',Arial,sans-serif;cursor:pointer;white-space:nowrap}
+.ft-chip b{display:inline-block;min-width:20px;padding:1px 6px;border-radius:9px;background:#EFEAE0;font-size:12px;text-align:center}
+.ft-chip.on{background:var(--azul-noite);border-color:var(--azul-noite);color:#fff}.ft-chip.on b{background:#DCC496;color:var(--azul-noite)}
+.ft-resumo{margin-top:9px;font:13px 'Helvetica Neue',Arial,sans-serif;color:#6b6457}.ft-resumo b{color:var(--azul-noite)}.ft-pend{color:#a3702a}
 </style>
 <style id="tema-v930">
 /* v9.30.0: cores do site (azul-noite + dourado areia). Só aparência. */
@@ -1688,7 +1695,7 @@ header{background:#1B2646 !important;}
     <button data-v="transfer" class="active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Transfer</span></button>
     <button data-v="hora"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg><span>Por hora</span><span class="selo-contagem" id="seloHora">0</span></button>
     <button data-v="tours"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Tours</span><span class="selo-contagem" id="seloTours">0</span></button>
-    <button data-v="faturamento"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Faturamento</span></button>
+    <button data-v="faturamento"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Faturação</span></button>
     <button data-v="pedidos"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><span>Pedidos</span><span class="selo-contagem" id="seloPedidos">0</span></button>
   </div>
 
@@ -2278,6 +2285,7 @@ header{background:#1B2646 !important;}
         <button data-v="ativos" class="active">Ativos</button>
         <button data-v="concluidos">Concluídos</button>
       </div>
+      <div id="filtroTipoAg" hidden></div>
       <div class="lista-agendamentos" id="listaAgendamentos"></div>
     </div>
 
@@ -2388,7 +2396,7 @@ header{background:#1B2646 !important;}
     </div>
   </div>
 </div>
-<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.45.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
+<p style="text-align:center; font-family:'Helvetica Neue', Arial, sans-serif; font-size:11px; color:#8a7f66; margin-top:24px;">Trajeto · v9.46.0 · <a href="/privacidade.html" style="color:#8a7f66;">Política de privacidade</a></p>
 
 </main>
 
@@ -4029,7 +4037,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     <p>Os botões "Ir buscar cliente" e "Iniciar viagem" abrem o Waze já com o destino certo — ele usa a tua localização atual como ponto de partida automaticamente (precisa do Waze instalado no telemóvel).</p>
     <h3 id="ajudaAgenda">📅 Agendamentos e lembretes</h3>
     <p>Com a sessão iniciada, os agendamentos sincronizam com a tua conta e aparecem nos teus outros aparelhos; sem sessão, ficam só neste aparelho. O lembrete 24h antes é feito pelo teu Calendário.</p>
-    <h3 id="ajudaFat">💶 Faturamento</h3>
+    <h3 id="ajudaFat">💶 Faturação</h3>
     <p>Aparecem aqui os agendamentos marcados como "✅ Concluído". Os totais somam o valor guardado em cada agendamento.</p>
     <button type="button" class="cli-btn" id="btnFecharAjuda">Entendi</button>
   </div>
@@ -5342,6 +5350,8 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
   }
 
   let filtroAg = 'ativos';
+  let filtroTipoAg = 'todos';   // v9.46.0: filtro dos concluídos (todos / transfer / hora / tour)
+  window.filtrarTipoAg = function(v){ filtroTipoAg = v; renderLista(); };
   let concluidosAbertos = false;   // a sanfona dos concluídos começa sempre fechada
   document.getElementById('segFiltroAg').querySelectorAll('button').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -5398,21 +5408,34 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
     if(typeof agendarAgendaPC === 'function') agendarAgendaPC();
     renderHora();
     renderTours();
-    const todos = lerAgendamentos().filter(a => a.tipo !== 'tour');   // os tours têm aba própria
+    const todosAg = lerAgendamentos();
+    const todos = todosAg.filter(a => a.tipo !== 'tour');   // os tours ativos têm aba própria
     const nAtivos = todos.filter(a => !a.realizado).length;
+    // v9.46.0: nos concluídos entram também os tours, para se poder filtrar por tipo
+    const concl = todosAg.filter(a => a.realizado);
+    const tipoDe = a => a.tipo === 'hora' ? 'hora' : a.tipo === 'tour' ? 'tour' : 'transfer';
+    const nT = {todos: concl.length, transfer: 0, hora: 0, tour: 0}; concl.forEach(a => nT[tipoDe(a)]++);
+    const doTipo = concl.filter(a => filtroTipoAg === 'todos' || tipoDe(a) === filtroTipoAg);
+    const ft = document.getElementById('filtroTipoAg');
+    if(ft){
+      ft.hidden = filtroAg !== 'concluidos' || !concl.length;
+      const chip = (v, ic, t) => `<button type="button" class="ft-chip${filtroTipoAg===v?' on':''}" data-t="${v}" onclick="filtrarTipoAg('${v}')"><span>${ic}${t}</span><b>${nT[v]}</b></button>`;
+      const tot = doTipo.reduce((s,a)=> s + (parseFloat(a.valor)||0), 0), pend = doTipo.filter(a => a.pagamento === 'pendente').length;
+      ft.innerHTML = `<div class="ft-chips">${chip('todos','','Todos')}${chip('transfer','✈️ ','Transfer')}${chip('hora','⏱ ','Hora')}${chip('tour','🗺️ ','Tour')}</div>`+
+        `<div class="ft-resumo"><b>${doTipo.length}</b> ${doTipo.length===1?'serviço':'serviços'} · <b>€${tot.toLocaleString('pt-PT',{minimumFractionDigits:(tot%1?2:0),maximumFractionDigits:2})}</b>${pend?` · <span class="ft-pend">⏳ ${pend} a receber</span>`:''}</div>`;
+    }
     const bAt = document.querySelector('#segFiltroAg button[data-v="ativos"]');
     const bCo = document.querySelector('#segFiltroAg button[data-v="concluidos"]');
     if(bAt) bAt.textContent = `Ativos (${nAtivos})`;
-    if(bCo) bCo.textContent = `Concluídos (${todos.length - nAtivos})`;
-    const lista = todos
-      .filter(ag => filtroAg === 'concluidos' ? ag.realizado : !ag.realizado)
+    if(bCo) bCo.textContent = `Concluídos (${concl.length})`;
+    const lista = (filtroAg === 'concluidos' ? doTipo : todos.filter(ag => !ag.realizado))
       .sort((a,b)=> filtroAg === 'concluidos'
         ? (b.data+b.hora).localeCompare(a.data+a.hora)
         : (a.data+a.hora).localeCompare(b.data+b.hora));
     const el = document.getElementById('listaAgendamentos');
     if(lista.length === 0){
       el.innerHTML = filtroAg === 'concluidos'
-        ? '<p class="ag-vazio">Ainda não tens agendamentos concluídos.</p>'
+        ? (concl.length ? '<p class="ag-vazio">Não há serviços concluídos deste tipo.</p>' : '<p class="ag-vazio">Ainda não tens agendamentos concluídos.</p>')
         : '<p class="ag-vazio">Nenhum agendamento ativo — tudo tratado! 🎉</p>';
       return;
     }
@@ -6700,7 +6723,7 @@ window.TJQR=function(texto){var q=new QRCode(-1,EC.M);q.addData(texto);q.make();
   function pcAtualizarTopo(){
     const cfg=document.getElementById('painelConfig'), cfgAberto = cfg && getComputedStyle(cfg).display!=='none';
     const v=document.querySelector('#segModo button.active')?.dataset.v || 'transfer';
-    const nomes={transfer:['Agenda','Os teus serviços, a calculadora e o teu dia'],hora:['Por hora','Serviços à hora'],tours:['Tours','Tours agendados e concluídos'],faturamento:['Faturamento','O que já faturaste e o que falta receber'],pedidos:['Pedidos','Pedidos que chegam do teu site']};
+    const nomes={transfer:['Agenda','Os teus serviços, a calculadora e o teu dia'],hora:['Por hora','Serviços à hora'],tours:['Tours','Tours agendados e concluídos'],faturamento:['Faturação','O que já faturaste e o que falta receber'],pedidos:['Pedidos','Pedidos que chegam do teu site']};
     const n = cfgAberto ? ['Minhas tarifas','Tarifas, perfil, site e cópias de segurança'] : (nomes[v]||nomes.transfer);
     document.getElementById('pcTitulo').textContent=n[0]; document.getElementById('pcSub').textContent=n[1];
   }
